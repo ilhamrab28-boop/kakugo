@@ -1,0 +1,363 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--color-bg-canvas);
+  color: var(--color-ink-primary);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-heading);
+  margin: 0;
+  line-height: 1.25;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.font-kyokasho { font-family: var(--font-jp-kyokasho); }
+.font-jp { font-family: var(--font-jp-reading); }
+.font-hanko { font-family: var(--font-jp-hanko); }
+
+/* Responsive App Shell */
+.app-shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: row;
+}
+
+.sidebar {
+  width: 256px;
+  flex-shrink: 0;
+  background: var(--color-bg-surface);
+  border-right: 1px solid var(--color-border-subtle);
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  overflow-y: auto;
+}
+
+.main-area {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.top-mobile-header {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: var(--color-bg-surface);
+  border-bottom: 1px solid var(--color-border-subtle);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+
+.page-container {
+  max-width: 1160px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 28px 28px 48px;
+}
+
+.mobile-bottom-nav {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .sidebar {
+    display: none;
+  }
+  .top-mobile-header {
+    display: flex;
+  }
+  .page-container {
+    padding: 16px 14px 92px;
+  }
+  .mobile-bottom-nav {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 40;
+    background: var(--color-bg-surface);
+    border-top: 1px solid var(--color-border-subtle);
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    box-shadow: var(--shadow-sheet);
+  }
+}
+
+/* Surfaces & Cards */
+.card {
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  box-shadow: var(--shadow-card);
+}
+
+.card-subtle {
+  background: var(--color-bg-subtle);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  padding: 14px;
+}
+
+.card-canvas {
+  background: var(--color-bg-canvas);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  padding: 14px;
+}
+
+/* Badges & Pills */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: var(--radius-full);
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid transparent;
+}
+
+.badge-hanko {
+  background: var(--color-accent-hanko-soft);
+  color: var(--color-ink-hanko);
+  border-color: var(--color-accent-hanko);
+}
+
+.badge-bushu {
+  background: var(--color-semantic-bushu-soft);
+  color: var(--color-ink-bushu);
+  border-color: var(--color-semantic-bushu);
+}
+
+.badge-keisei {
+  background: var(--color-semantic-keisei-soft);
+  color: var(--color-ink-keisei);
+  border-color: var(--color-semantic-keisei);
+}
+
+.badge-particle {
+  background: var(--color-semantic-particle-soft);
+  color: var(--color-ink-particle);
+  border-color: var(--color-semantic-particle);
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: var(--radius-md);
+  font-size: 13.5px;
+  font-weight: 600;
+  border: 1px solid transparent;
+  transition: transform 0.1s ease, opacity 0.15s ease, background-color 0.15s ease;
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn-primary {
+  background: var(--color-accent-hanko);
+  color: var(--color-ink-on-accent);
+}
+
+.btn-primary:hover {
+  opacity: 0.93;
+}
+
+.btn-secondary {
+  background: var(--color-bg-surface);
+  color: var(--color-ink-primary);
+  border-color: var(--color-border-strong);
+}
+
+.btn-subtle {
+  background: var(--color-bg-subtle);
+  color: var(--color-ink-primary);
+  border-color: var(--color-border-subtle);
+}
+
+.btn-icon {
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+}
+
+/* Grids */
+.split-studio {
+  display: grid;
+  grid-template-columns: 7fr 5fr;
+  gap: 22px;
+  align-items: start;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 960px) {
+  .split-studio {
+    grid-template-columns: 1fr;
+  }
+  .grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .grid-2,
+  .grid-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Genko Yoshi Handwriting Pad */
+.genko-wrapper {
+  position: relative;
+  width: 280px;
+  height: 280px;
+  margin: 0 auto;
+  border-radius: 18px;
+  border: 2px solid var(--color-border-strong);
+  background: var(--color-bg-canvas);
+  overflow: hidden;
+  user-select: none;
+  touch-action: none;
+}
+
+.genko-canvas {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+@keyframes hankoStampPop {
+  0% { transform: scale(1.9) rotate(-15deg); opacity: 0; }
+  70% { transform: scale(0.93) rotate(-8deg); opacity: 1; }
+  100% { transform: scale(1) rotate(-8deg); opacity: 1; }
+}
+
+.hanko-seal {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 20;
+  width: 60px;
+  height: 60px;
+  border-radius: 12px;
+  border: 2.5px solid var(--color-accent-hanko);
+  background: var(--color-accent-hanko-soft);
+  color: var(--color-ink-hanko);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  animation: hankoStampPop 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Dynamic Furigana Ruby Tokens */
+.story-flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 14px 4px;
+  padding: 18px;
+  border-radius: var(--radius-md);
+  background: var(--color-bg-canvas);
+  border: 1px solid var(--color-border-subtle);
+}
+
+.ruby-token {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 3px 6px 4px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-ink-primary);
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.ruby-token:hover {
+  background: var(--color-bg-subtle);
+}
+
+.ruby-token.selected {
+  background: var(--color-accent-hanko-soft);
+  border-color: var(--color-accent-hanko);
+}
+
+.ruby-top {
+  font-size: 11px;
+  line-height: 1.15;
+  height: 13px;
+  color: var(--color-ink-secondary);
+  font-family: var(--font-jp-reading);
+}
+
+.ruby-token.selected .ruby-top {
+  color: var(--color-ink-hanko);
+  font-weight: 600;
+}
+
+.ruby-word {
+  font-size: 22px;
+  line-height: 1.3;
+  font-weight: 500;
+  font-family: var(--font-jp-reading);
+  border-bottom: 2px solid transparent;
+}
+
+.ruby-word.mastered {
+  border-bottom-color: var(--color-semantic-bushu);
+}

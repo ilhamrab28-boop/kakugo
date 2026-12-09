@@ -1,0 +1,20 @@
+{
+  "name": "kakugo-pwa",
+  "private": true,
+  "version": "0.1.0",
+  "description": "KakuGo (書く語) — Aplikasi PWA Belajar Bahasa Jepang (Bushu, Keisei Moji, Kakijun Handwriting, Grammar & Dynamic Furigana)",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^5.4.11"
+  }
+}
