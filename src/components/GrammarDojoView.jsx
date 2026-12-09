@@ -1,19 +1,20 @@
 import React, { useState } from 'react';
-import { CONJUGATION_DRILLS, GRAMMAR_PUZZLES } from '../data/curriculumN5';
+import { CONJUGATION_DRILLS_N5, GRAMMAR_PUZZLES_N5 } from '../data/grammarAndStoriesN5';
 import { speakJapanese } from '../utils/learningEngine';
 
 export default function GrammarDojoView() {
   const [puzzleIdx, setPuzzleIdx] = useState(0);
-  const puzzle = GRAMMAR_PUZZLES[puzzleIdx];
+  const puzzle = GRAMMAR_PUZZLES_N5[puzzleIdx];
   const [slots, setSlots] = useState(Array(puzzle.expected.length).fill(null));
 
   const [conjIdx, setConjIdx] = useState(0);
   const [pickedConj, setPickedConj] = useState(null);
-  const drill = CONJUGATION_DRILLS[conjIdx];
+  const [conjStreak, setConjStreak] = useState(0);
+  const drill = CONJUGATION_DRILLS_N5[conjIdx];
 
   function switchPuzzle(nextIdx) {
     setPuzzleIdx(nextIdx);
-    setSlots(Array(GRAMMAR_PUZZLES[nextIdx].expected.length).fill(null));
+    setSlots(Array(GRAMMAR_PUZZLES_N5[nextIdx].expected.length).fill(null));
   }
 
   function handlePickParticle(p) {
@@ -35,12 +36,12 @@ export default function GrammarDojoView() {
 
   return (
     <div className="split-studio">
-      {/* LEFT: Particle Role Sentence Builder */}
+      {/* LEFT: 6 N5 S-O-V Particle Role Puzzles */}
       <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-          <span className="badge badge-particle">助詞 · Puzzle Peran Partikel S-O-V</span>
-          <div style={{ display: 'flex', gap: 6 }}>
-            {GRAMMAR_PUZZLES.map((g, i) => (
+          <span className="badge badge-particle">助詞 · {puzzle.level}</span>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
+            {GRAMMAR_PUZZLES_N5.map((g, i) => (
               <button
                 key={g.id}
                 type="button"
@@ -51,7 +52,7 @@ export default function GrammarDojoView() {
                 }}
                 onClick={() => switchPuzzle(i)}
               >
-                 Pola #{i + 1}
+                #{i + 1}
               </button>
             ))}
           </div>
@@ -64,13 +65,12 @@ export default function GrammarDojoView() {
           <h3 style={{ fontSize: 17, marginTop: 4 }}>&ldquo;{puzzle.translation}&rdquo;</h3>
         </div>
 
-        {/* Interactive Sentence Strip */}
         <div
           className="card-canvas font-jp"
           style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, fontSize: 17 }}
         >
           {puzzle.chunks.map((chunk, idx) => (
-            <React.Fragment key={chunk}>
+            <React.Fragment key={`${chunk}-${idx}`}>
               <span
                 style={{
                   padding: '5px 11px',
@@ -105,10 +105,9 @@ export default function GrammarDojoView() {
           </span>
         </div>
 
-        {/* Particle Choices */}
         <div>
           <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--color-ink-muted)', marginBottom: 8 }}>
-            KETUK PARTIKEL UNTUK MENGISI SLOT KOSONG:
+            KETUK CHIP PARTIKEL UNTUK MENGISI SLOT:
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
             {puzzle.choices.map((c) => (
@@ -141,9 +140,10 @@ export default function GrammarDojoView() {
               background: isCorrect ? 'var(--color-semantic-bushu-soft)' : 'var(--color-accent-hanko-soft)',
               borderColor: isCorrect ? 'var(--color-semantic-bushu)' : 'var(--color-accent-hanko)',
               display: 'flex',
+              flexWrap: 'wrap',
               justifyContent: 'space-between',
               alignItems: 'center',
-              gap: 12
+              gap: 10
             }}
           >
             <div style={{ fontSize: 13 }}>
@@ -154,19 +154,29 @@ export default function GrammarDojoView() {
               ) : (
                 <>
                   <strong>Belum tepat.</strong> Urutan peran yang benar adalah{' '}
-                  <strong>{puzzle.expected.join(' → ')}</strong>. Ketuk slot ungu untuk memperbaiki!
+                  <strong>{puzzle.expected.join(' → ')}</strong>. Ketuk slot partikel untuk memperbaiki!
                 </>
               )}
             </div>
-            {isCorrect && (
-              <button type="button" className="btn btn-primary btn-icon" onClick={() => speakJapanese(puzzle.audioText)}>
-                🔊 Dengarkan
-              </button>
-            )}
+            <div style={{ display: 'flex', gap: 6 }}>
+              {isCorrect && (
+                <>
+                  <button type="button" className="btn btn-subtle btn-icon" onClick={() => speakJapanese(puzzle.audioText)}>
+                    🔊 Audio
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-icon"
+                    onClick={() => switchPuzzle((puzzleIdx + 1) % GRAMMAR_PUZZLES_N5.length)}
+                  >
+                    Pola Berikutnya →
+                  </button>
+                </>
+              )}
+            </div>
           </div>
         )}
 
-        {/* Contrastive Grammar Nuance Box */}
         <div className="card-subtle" style={{ fontSize: 13 }}>
           <div style={{ fontWeight: 700, color: 'var(--color-ink-particle)', marginBottom: 4 }}>
             {puzzle.nuanceTitle}
@@ -177,20 +187,11 @@ export default function GrammarDojoView() {
         </div>
       </div>
 
-      {/* RIGHT: Verb Conjugation Reflex Drill */}
+      {/* RIGHT: 10 Verb & Adjective Conjugation Reflex Drills */}
       <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <span className="badge badge-hanko">⚡ Drill Konjugasi Refleks</span>
-          <button
-            type="button"
-            className="btn btn-subtle btn-icon"
-            onClick={() => {
-              setConjIdx((conjIdx + 1) % CONJUGATION_DRILLS.length);
-              setPickedConj(null);
-            }}
-          >
-            Soal Berikutnya →
-          </button>
+          <span className="badge badge-hanko">⚡ Konjugasi Refleks ({conjIdx + 1}/{CONJUGATION_DRILLS_N5.length})</span>
+          <span className="badge badge-bushu">Streak: {conjStreak}🔥</span>
         </div>
 
         <div className="card-canvas" style={{ textAlign: 'center', padding: 18 }}>
@@ -198,7 +199,7 @@ export default function GrammarDojoView() {
           <div className="font-jp" style={{ fontSize: 34, fontWeight: 700, margin: '4px 0' }}>{drill.verb}</div>
           <div className="font-jp" style={{ fontSize: 13, color: 'var(--color-ink-secondary)' }}>{drill.hira}</div>
           <div style={{ marginTop: 10, fontSize: 13, fontWeight: 700, color: 'var(--color-ink-hanko)' }}>
-            Ubah secara spontan ke: {drill.targetForm}
+            Ubah ke: {drill.targetForm}
           </div>
         </div>
 
@@ -223,8 +224,11 @@ export default function GrammarDojoView() {
                 type="button"
                 className="font-jp"
                 onClick={() => {
+                  if (!pickedConj) {
+                    setConjStreak((s) => (opt === drill.answer ? s + 1 : 0));
+                  }
                   setPickedConj(opt);
-                  if (opt === drill.answer) speakJapanese(opt);
+                  if (opt === drill.answer) speakJapanese(opt.split(' ')[0]);
                 }}
                 style={{
                   padding: '12px 10px',
@@ -232,7 +236,7 @@ export default function GrammarDojoView() {
                   border: `1.5px solid ${border}`,
                   background: bg,
                   color: 'var(--color-ink-primary)',
-                  fontSize: 17,
+                  fontSize: 16.5,
                   fontWeight: 700
                 }}
               >
@@ -242,8 +246,20 @@ export default function GrammarDojoView() {
           })}
         </div>
 
-        <div className="card-subtle" style={{ fontSize: 12.5 }}>
-          <strong>Rumus Pola:</strong> {drill.ruleHint}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+          <div className="card-subtle" style={{ fontSize: 12.5, flex: 1 }}>
+            <strong>Rumus:</strong> {drill.ruleHint}
+          </div>
+          <button
+            type="button"
+            className="btn btn-primary btn-icon"
+            onClick={() => {
+              setConjIdx((conjIdx + 1) % CONJUGATION_DRILLS_N5.length);
+              setPickedConj(null);
+            }}
+          >
+            Lanjut →
+          </button>
         </div>
       </div>
     </div>

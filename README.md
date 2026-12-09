@@ -1,12 +1,12 @@
-# KakuGo (書く語) — Aplikasi PWA Belajar & Latihan Bahasa Jepang
+# KakuGo (書く語) — Aplikasi PWA Belajar & Latihan Bahasa Jepang (Full JLPT N5)
 
-**KakuGo (書く語)** adalah aplikasi *Responsive Web / PWA* untuk belajar bahasa Jepang dari fondasi Kana & JLPT N5 yang dirancang berdasarkan sains kognitif dan metode pembelajaran modern:
+**KakuGo (書く語)** adalah aplikasi *Responsive Web / PWA* untuk belajar bahasa Jepang dari fondasi Hiragana/Katakana hingga seluruh **103 Kanji standar JLPT N5**:
 
-1. **Dekonstruksi *Bushu* & Pola Bunyi *Keisei Moji* (形声文字):** Memecah kanji rumit menjadi 2–3 *chunk* komponen visual serta mengelompokkan keluarga komponen fonetik (*On'yomi* yang sama, seperti `青` → `清`, `晴`, `精` = `SEI`).
-2. **Latihan Menulis *3-Stage Fading Scaffolding* (*Muscle Memory*):** Kotak *Genkō Yōshi* interaktif (mendukung jari, mouse, dan *Stylus/Apple Pencil*) menggunakan tipografi buku teks asli Jepang (**`Klee One` / *Kyōkasho-tai***) melalui 3 tahap: *1. Guided Trace* → *2. Ghost Grid* → *3. Blind Vocab Recall* dengan stempel **`合格` (Hanko)**.
-3. **Pohon Ketergantungan *Bushu* (*Topological Dependency Tree*):** Mengajarkan komponen dasar tepat sebelum kanji turunannya dibuka.
-4. **Grammar S-O-V & Drill Konjugasi Refleks:** Penyusunan blok kalimat berbasis peran partikel (`は`, `が`, `を`, `に`, `で`) disertai catatan nuansa kontras (`で vs に`) dan latihan cepat perubahan bentuk kata kerja (*Ichidan vs Godan*).
-5. **Immersion `i + 1` (*Dynamic Furigana* & *Blind-First Listening*):** Menyembunyikan furigana secara otomatis khusus pada kanji yang sudah dikuasai pengguna (terhubung langsung ke status memori **FSRS**), lengkap dengan *Text-to-Speech* bahasa Jepang (`ja-JP`) dan perekam suara *Shadowing*.
+1. **103 Kanji JLPT N5 Terstruktur dalam 9 Bab Topologis (`kanji103N5.js`):** Lengkap dengan dekonstruksi komponen arti (*Bushu*), petunjuk komponen bunyi (*Keisei Moji*), cerita *mnemonic* bahasa Indonesia, dan **206+ kosakata kontekstual**.
+2. **Validasi Urutan Goresan Vektor *KanjiVG* & Animasi *Kakijun* (`strokeValidator.js`):** Memeriksa arah, titik awal, dan urutan setiap tarikan garis pada kotak 4 kuadran *Genkō Yōshi* melalui 3 tahap (*1. Guided Trace* → *2. Ghost Grid* → *3. Blind Vocab Recall*) serta stempel kelulusan **`合格` (Hanko)**.
+3. **Tabel Penuh 46 Hiragana & 46 Katakana (*Kyōkasho* vs *Gothic*) + Skip Test (`kanaFull.js`):** Membandingkan bentuk tulisan tangan asli Jepang dengan huruf cetak layar beserta 6 pasangan huruf mirip (`き/さ`, `シ/ツ`, `ソ/ン`).
+4. **Grammar S-O-V (6 Pola Partikel) & 10 Drill Konjugasi Refleks (`grammarAndStoriesN5.js`):** Dilengkapi catatan komparasi nuansa (`で vs に`, `あります vs います`, `~から ~まで`).
+5. **3 Bab Cerita *Dynamic Furigana* (`i + 1`) & *Blind-First Listening*:** Furigana disembunyikan otomatis khusus pada kanji yang sudah dikuasai pengguna (tersinkronisasi dengan memori **FSRS** di `localStorage`), dilengkapi audio *Native TTS (`ja-JP`)* dan perekam suara *Shadowing*.
 
 ---
 
@@ -21,15 +21,11 @@ npm run dev
 
 Repositori ini sudah dilengkapi `vercel.json` untuk Vite SPA + PWA:
 1. Buka **Vercel Dashboard** → **Add New Project**.
-2. Pilih repositori GitHub **`kakugo`**.
-3. Klik **Deploy** (Framework Preset: `Vite`, Build Command: `npm run build`, Output Directory: `dist` akan terdeteksi otomatis).
+2. Pilih repositori GitHub **`itnxid-lab/kakugo`**.
+3. Klik **Deploy** (`Vite` dan folder `dist` otomatis terdeteksi).
 
 ---
 
-## Desain Sistem (*Modern Washi & Sumi*)
+## Lisensi & Atribusi Dataset
 
-Mendukung **Light Washi (`#FAF8F5`)** dan **Dark Sumi (`#131312`)** yang disinkronkan dengan token *Figma Design System*:
-* **Hanko Vermilion (`#D94E34`):** Aksi utama & stempel kelulusan menulis.
-* **Bushu Matcha (`#2E6F40`):** Penanda komponen arti (*radical*).
-* **Keisei Indigo (`#2B4C7E`):** Penanda komponen petunjuk bunyi (*On'yomi*).
-* **Particle Plum (`#7B4B94`):** Penanda peran struktur partikel kalimat.
+* Data vektor urutan goresan dan struktur komponen Kanji (`src/data/kanjivgN5.json`) bersumber dari **[KanjiVG](https://kanjivg.tagaini.net/)** karya **Ulrich Apel**, dilisensikan di bawah **[Creative Commons Attribution-ShareAlike 3.0 (CC BY-SA 3.0)](https://creativecommons.org/licenses/by-sa/3.0/)**.

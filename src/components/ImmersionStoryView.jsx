@@ -1,23 +1,41 @@
 import React, { useRef, useState } from 'react';
-import { IMMERSION_STORIES } from '../data/curriculumN5';
+import { IMMERSION_STORIES_N5 } from '../data/grammarAndStoriesN5';
+import { KANJI_N5_ALL } from '../data/kanji103N5';
 import { speakJapanese } from '../utils/learningEngine';
 
-export default function ImmersionStoryView({ masteredKanji, onToggleKanjiMastery }) {
-  const story = IMMERSION_STORIES[0];
-  const [listenStep, setListenStep] = useState(1); // 1: Blind, 2: Quiz, 3: Transcript & Shadowing
+const N5_CHAR_SET = new Set(KANJI_N5_ALL.map((k) => k.kanji));
+
+export default function ImmersionStoryView({
+  masteredKanji,
+  onToggleKanjiMastery,
+  onPracticeKanji
+}) {
+  const [storyIdx, setStoryIdx] = useState(0);
+  const story = IMMERSION_STORIES_N5[storyIdx];
+  const [listenStep, setListenStep] = useState(1);
   const [quizAnswer, setQuizAnswer] = useState(null);
   const [dynamicFurigana, setDynamicFurigana] = useState(true);
-  const [selectedKey, setSelectedKey] = useState('nihongo');
+  const [showTranslation, setShowTranslation] = useState(false);
 
-  // Voice Shadowing Recorder (Web MediaRecorder API on HTTPS / Vercel / localhost)
+  const wordTokens = story.tokens.filter((t) => t.key);
+  const [selectedKey, setSelectedKey] = useState(wordTokens[0]?.key || '');
+
   const [isRecording, setIsRecording] = useState(false);
   const [recordedUrl, setRecordedUrl] = useState(null);
   const [micNote, setMicNote] = useState('');
   const recorderRef = useRef(null);
   const chunksRef = useRef([]);
 
-  const wordTokens = story.tokens.filter((t) => t.key);
   const inspected = wordTokens.find((t) => t.key === selectedKey) || wordTokens[0];
+
+  function selectStory(nextIdx) {
+    setStoryIdx(nextIdx);
+    setListenStep(1);
+    setQuizAnswer(null);
+    setShowTranslation(false);
+    const nextWords = IMMERSION_STORIES_N5[nextIdx].tokens.filter((t) => t.key);
+    setSelectedKey(nextWords[0]?.key || '');
+  }
 
   function isTokenMastered(tok) {
     if (!tok.kanjiChars || tok.kanjiChars.length === 0) return true;
@@ -45,21 +63,36 @@ export default function ImmersionStoryView({ masteredKanji, onToggleKanjiMastery
       recorderRef.current = rec;
       rec.start();
       setIsRecording(true);
-      setMicNote('Sedang merekam suara Anda... Bacalah kalimat Jepang di atas lalu tekan Berhenti.');
+      setMicNote('Sedang merekam suara Anda... Bacalah cerita Jepang di atas lalu tekan Hentikan.');
     } catch {
-      setMicNote('Izin mikrofon belum diaktifkan di browser. Anda tetap bisa berlatih Shadowing dengan mendengarkan audio Native TTS.');
+      setMicNote('Izin mikrofon belum aktif di browser. Anda tetap bisa berlatih Shadowing bersama audio Native TTS.');
     }
   }
 
   const inspectedMastered = isTokenMastered(inspected);
+  const firstPracticeableKanji = (inspected.kanjiChars || []).find((c) => N5_CHAR_SET.has(c));
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-      {/* STEP 1-3 BLIND-FIRST LISTENING STUDIO */}
+      {/* STORY CHAPTER PICKER */}
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+        {IMMERSION_STORIES_N5.map((st, idx) => (
+          <button
+            key={st.id}
+            type="button"
+            onClick={() => selectStory(idx)}
+            className={`btn ${idx === storyIdx ? 'btn-primary' : 'btn-secondary'}`}
+          >
+            {st.title}
+          </button>
+        ))}
+      </div>
+
+      {/* 3-STEP BLIND-FIRST LISTENING HEADER */}
       <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
           <div>
-            <span className="badge badge-keisei">{story.comprehensionRate}</span>
+            <span className="badge badge-keisei">{story.levelTag}</span>
             <h2 style={{ fontSize: 20, marginTop: 6 }}>{story.title}</h2>
           </div>
 
@@ -94,7 +127,7 @@ export default function ImmersionStoryView({ masteredKanji, onToggleKanjiMastery
             <div style={{ maxWidth: 640 }}>
               <div style={{ fontWeight: 700, fontSize: 15 }}>🎧 Langkah 1: Dengarkan Tanpa Melihat Teks</div>
               <div style={{ fontSize: 13, color: 'var(--color-ink-secondary)', marginTop: 2 }}>
-                Jangan langsung membaca transkrip! Putar suara Jepang terlebih dahulu agar telinga menangkap ritme partikel dan kata kerja secara aktif.
+                Teks Jepang di bawah sengaja diburamkan pada putaran pertama agar telinga Anda fokus menangkap partikel dan kata kerja.
               </div>
             </div>
             <div style={{ display: 'flex', gap: 8 }}>
@@ -149,11 +182,11 @@ export default function ImmersionStoryView({ masteredKanji, onToggleKanjiMastery
         )}
       </div>
 
-      {/* DYNAMIC FURIGANA READER + WORD/BUSHU INSPECTOR */}
+      {/* DYNAMIC FURIGANA READER + INSPECTOR */}
       <div className="split-studio">
         <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-            <span className="badge badge-bushu">Dynamic Furigana Reader (Terhubung FSRS)</span>
+            <span className="badge badge-bushu">Dynamic Furigana Reader (Sinkron 103 Kanji FSRS)</span>
             <label style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 12.5, cursor: 'pointer' }}>
               <input
                 type="checkbox"
@@ -204,45 +237,47 @@ export default function ImmersionStoryView({ masteredKanji, onToggleKanjiMastery
             })}
           </div>
 
-          {listenStep === 1 && (
-            <div style={{ fontSize: 12, color: 'var(--color-ink-hanko)', fontWeight: 600 }}>
-              * Teks sengaja diburamkan selama Mode Blind Audio. Klik &ldquo;3. Teks &amp; Shadowing&rdquo; atau jawab kuis untuk membuka transkrip!
+          {showTranslation && (
+            <div className="card-subtle" style={{ fontSize: 13 }}>
+              <strong>Terjemahan:</strong> {story.translationId}
             </div>
           )}
 
-          {/* Shadowing Controls */}
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-              <button type="button" className="btn btn-subtle" onClick={() => speakJapanese(story.audioText, 0.85)}>
-                🔊 Putar Kalimat Utuh
+              <button type="button" className="btn btn-subtle btn-icon" onClick={() => speakJapanese(story.audioText, 0.86)}>
+                🔊 Putar Cerita
               </button>
               <button
                 type="button"
-                className={`btn ${isRecording ? 'btn-primary' : 'btn-secondary'}`}
+                className={`btn btn-icon ${isRecording ? 'btn-primary' : 'btn-secondary'}`}
                 onClick={toggleRecording}
               >
-                {isRecording ? '⏹ Hentikan Rekaman' : '🎙️ Rekam Suara Shadowing'}
+                {isRecording ? '⏹ Hentikan Rekaman' : '🎙️ Rekam Shadowing'}
+              </button>
+              <button
+                type="button"
+                className="btn btn-subtle btn-icon"
+                onClick={() => setShowTranslation((s) => !s)}
+              >
+                {showTranslation ? 'Sembunyikan Arti' : 'Terjemahan ID'}
               </button>
             </div>
 
-            {recordedUrl && (
-              <audio controls src={recordedUrl} style={{ height: 34, maxWidth: 220 }} />
-            )}
+            {recordedUrl && <audio controls src={recordedUrl} style={{ height: 32, maxWidth: 210 }} />}
           </div>
 
-          {micNote && (
-            <div style={{ fontSize: 12, color: 'var(--color-ink-secondary)' }}>{micNote}</div>
-          )}
+          {micNote && <div style={{ fontSize: 12, color: 'var(--color-ink-secondary)' }}>{micNote}</div>}
         </div>
 
-        {/* INSPECTOR PANEL */}
+        {/* WORD & BUSHU INSPECTOR */}
         <div className="card" style={{ borderColor: 'var(--color-border-strong)', display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span style={{ fontSize: 11.5, fontWeight: 700, textTransform: 'uppercase', color: 'var(--color-ink-hanko)' }}>
-              Inspector Kata &amp; Dekonstruksi
+              Inspector Kata &amp; Bushu
             </span>
             <span className={`badge ${inspectedMastered ? 'badge-bushu' : 'badge-keisei'}`}>
-              {inspectedMastered ? 'Dikuasai (Furigana Off)' : 'Kata Baru (+1)'}
+              {inspectedMastered ? 'Dikuasai (Furigana Off)' : 'Belum Hafal (Furigana On)'}
             </span>
           </div>
 
@@ -253,7 +288,7 @@ export default function ImmersionStoryView({ masteredKanji, onToggleKanjiMastery
               <div style={{ fontSize: 15, fontWeight: 700, marginTop: 2 }}>{inspected.mean}</div>
             </div>
             <button type="button" className="btn btn-subtle btn-icon" onClick={() => speakJapanese(inspected.ruby || inspected.word)}>
-              🔊 Ucapkan
+              🔊 Audio
             </button>
           </div>
 
@@ -262,17 +297,29 @@ export default function ImmersionStoryView({ masteredKanji, onToggleKanjiMastery
             <div>{inspected.bushu}</div>
           </div>
 
-          {inspected.kanjiChars && inspected.kanjiChars.length > 0 && (
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={() => onToggleKanjiMastery(inspected.kanjiChars, !inspectedMastered)}
-            >
-              {inspectedMastered
-                ? 'Tandai Lupa → Munculkan Furigana & Masuk Antrean FSRS'
-                : '✓ Tandai Sudah Hafal → Sembunyikan Furigana'}
-            </button>
-          )}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {firstPracticeableKanji && (
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => onPracticeKanji(firstPracticeableKanji)}
+              >
+                ✍️ Latih Menulis Kanji 「{firstPracticeableKanji}」 di Studio
+              </button>
+            )}
+
+            {inspected.kanjiChars && inspected.kanjiChars.length > 0 && (
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => onToggleKanjiMastery(inspected.kanjiChars, !inspectedMastered)}
+              >
+                {inspectedMastered
+                  ? 'Tandai Lupa → Tampilkan Furigana'
+                  : '✓ Tandai Hafal → Sembunyikan Furigana'}
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </div>

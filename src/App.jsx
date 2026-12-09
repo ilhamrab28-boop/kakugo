@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { KANJI_LESSONS } from './data/curriculumN5';
+import { KANJI_N5_ALL, N5_CHAPTERS } from './data/kanji103N5';
 import { loadProgress, saveProgress, updateFsrsCard } from './utils/learningEngine';
 import KanjiStudioView from './components/KanjiStudioView';
 import BushuTreeView from './components/BushuTreeView';
@@ -9,17 +9,20 @@ import KanaOnboardingView from './components/KanaOnboardingView';
 
 const NAV_ITEMS = [
   { id: 'dojo', icon: '⛩️', label: "Today's Dojo", shortLabel: 'Dojo' },
-  { id: 'kanji', icon: '✍️', label: 'Kanji & Menulis', shortLabel: 'Kanji' },
+  { id: 'kanji', icon: '✍️', label: '103 Kanji & Menulis', shortLabel: 'Kanji' },
   { id: 'tree', icon: '🌿', label: 'Pohon Bushu', shortLabel: 'Bushu' },
   { id: 'grammar', icon: '🧩', label: 'Grammar & Konjugasi', shortLabel: 'Grammar' },
-  { id: 'immersion', icon: '🎧', label: 'Reading & Listening', shortLabel: 'Cerita' },
-  { id: 'kana', icon: 'あ', label: 'Fondasi Kana / Skip', shortLabel: 'Kana' }
+  { id: 'immersion', icon: '🎧', label: 'Cerita & Listening', shortLabel: 'Cerita' },
+  { id: 'kana', icon: 'あ', label: 'Tabel Kana & Skip', shortLabel: 'Kana' }
 ];
+
+const N5_SET = new Set(KANJI_N5_ALL.map((k) => k.kanji));
 
 export default function App() {
   const [progress, setProgress] = useState(() => loadProgress());
   const [activeTab, setActiveTab] = useState('dojo');
   const [kanjiInitialStage, setKanjiInitialStage] = useState(1);
+  const [selectedKanjiChar, setSelectedKanjiChar] = useState('語');
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', progress.theme);
@@ -54,8 +57,15 @@ export default function App() {
     });
   }
 
-  const masteredCount = Object.keys(progress.masteredKanji).length;
-  const dueBlindWriteCount = KANJI_LESSONS.filter((k) => !progress.masteredKanji[k.kanji]).length;
+  function openKanjiForPractice(kanjiChar, stage = 1) {
+    setSelectedKanjiChar(kanjiChar);
+    setKanjiInitialStage(stage);
+    setActiveTab('kanji');
+  }
+
+  const masteredN5Count = Object.keys(progress.masteredKanji).filter((c) => N5_SET.has(c)).length;
+  const remainingN5 = KANJI_N5_ALL.filter((k) => !progress.masteredKanji[k.kanji]);
+  const nextRecommendedKanji = remainingN5[0] || KANJI_N5_ALL[0];
 
   return (
     <div className="app-shell">
@@ -83,7 +93,7 @@ export default function App() {
               </div>
               <div>
                 <div style={{ fontWeight: 700, fontSize: 16, lineHeight: 1.15 }}>KakuGo</div>
-                <div style={{ fontSize: 11.5, color: 'var(--color-ink-muted)' }}>JLPT N5 · PWA Studio</div>
+                <div style={{ fontSize: 11.5, color: 'var(--color-ink-muted)' }}>Full JLPT N5 · 103 Kanji</div>
               </div>
             </div>
 
@@ -123,9 +133,9 @@ export default function App() {
                     <span>{item.icon}</span>
                     <span>{item.label}</span>
                   </span>
-                  {item.id === 'kanji' && dueBlindWriteCount > 0 && (
+                  {item.id === 'kanji' && (
                     <span className="badge badge-hanko" style={{ padding: '1px 7px', fontSize: 11 }}>
-                      {dueBlindWriteCount}
+                      {masteredN5Count}/103
                     </span>
                   )}
                 </button>
@@ -155,17 +165,20 @@ export default function App() {
 
         <div style={{ borderTop: '1px solid var(--color-border-subtle)', paddingTop: 14, fontSize: 12, color: 'var(--color-ink-secondary)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
-            <span>Kanji Dikuasai (FSRS)</span>
-            <strong style={{ color: 'var(--color-ink-bushu)' }}>{masteredCount} Kanji</strong>
+            <span>Progres JLPT N5 (FSRS)</span>
+            <strong style={{ color: 'var(--color-ink-bushu)' }}>{masteredN5Count} / 103</strong>
           </div>
           <div style={{ height: 6, borderRadius: 99, background: 'var(--color-bg-subtle)', overflow: 'hidden' }}>
             <div
               style={{
                 height: '100%',
-                width: `${Math.min(100, Math.round((masteredCount / 15) * 100))}%`,
+                width: `${Math.min(100, Math.round((masteredN5Count / 103) * 100))}%`,
                 background: 'var(--color-semantic-bushu)'
               }}
             />
+          </div>
+          <div style={{ fontSize: 10.5, color: 'var(--color-ink-muted)', marginTop: 8 }}>
+            Data goresan SVG: KanjiVG (CC BY-SA 3.0)
           </div>
         </div>
       </aside>
@@ -194,7 +207,7 @@ export default function App() {
             </div>
             <div>
               <div style={{ fontWeight: 700, fontSize: 15, lineHeight: 1.1 }}>KakuGo (書く語)</div>
-              <div style={{ fontSize: 11, color: 'var(--color-ink-muted)' }}>{masteredCount} Kanji FSRS Aktif</div>
+              <div style={{ fontSize: 11, color: 'var(--color-ink-muted)' }}>{masteredN5Count}/103 Kanji N5</div>
             </div>
           </div>
 
@@ -213,122 +226,94 @@ export default function App() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
               <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
                 <div>
-                  <span className="badge badge-hanko">Alur Belajar Terpadu · JLPT N5</span>
+                  <span className="badge badge-hanko">Kurikulum Penuh JLPT N5 · 103 Kanji + KanjiVG Vector</span>
                   <h1 style={{ fontSize: 26, marginTop: 8 }}>おはよう! Siap latihan bahasa Jepang hari ini?</h1>
                   <p style={{ fontSize: 14, color: 'var(--color-ink-secondary)', margin: '4px 0 0' }}>
-                    Setiap kanji yang Anda tulis dan lulus di Kanji Studio otomatis menyembunyikan furigana-nya di dalam cerita Reading!
+                    Anda telah menguasai <strong>{masteredN5Count} dari 103 Kanji JLPT N5</strong>. Setiap kanji yang lulus ditulis otomatis menyembunyikan furigana-nya di cerita Reading!
                   </p>
                 </div>
 
                 <button
                   type="button"
                   className="btn btn-primary"
-                  onClick={() => {
-                    setKanjiInitialStage(1);
-                    setActiveTab('kanji');
-                  }}
+                  onClick={() => openKanjiForPractice(nextRecommendedKanji.kanji, 1)}
                 >
-                  Mulai Sesi Harian (15 Menit) →
+                  Lanjut Belajar 「{nextRecommendedKanji.kanji} ({nextRecommendedKanji.meaning})」 →
                 </button>
               </div>
 
-              {/* 4-Pillar Pedagogical Pipeline */}
+              {/* 9 Topological Chapters Overview */}
               <div className="card">
-                <div style={{ fontSize: 11.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.6, color: 'var(--color-ink-muted)', marginBottom: 12 }}>
-                  4 Pilar Metode Efektif KakuGo (Klik kartu untuk langsung masuk)
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, flexWrap: 'wrap', gap: 8 }}>
+                  <span style={{ fontSize: 11.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.6, color: 'var(--color-ink-muted)' }}>
+                    9 Bab Topologis JLPT N5 (103 Kanji · 206+ Kosakata)
+                  </span>
+                  <span style={{ fontSize: 12, color: 'var(--color-ink-bushu)', fontWeight: 600 }}>
+                    {Math.round((masteredN5Count / 103) * 100)}% Selesai
+                  </span>
                 </div>
-                <div className="grid-4">
-                  <button
-                    type="button"
-                    className="card-canvas"
-                    style={{ textAlign: 'left', cursor: 'pointer' }}
-                    onClick={() => setActiveTab('tree')}
-                  >
-                    <div style={{ fontWeight: 700, color: 'var(--color-ink-bushu)' }}>1. Pohon Bushu</div>
-                    <div style={{ fontSize: 12.5, color: 'var(--color-ink-secondary)', marginTop: 4 }}>
-                      Pahami komponen arti (氵, 言, 亻) sebelum menyentuh kanji belasan garis.
-                    </div>
-                  </button>
 
-                  <button
-                    type="button"
-                    className="card-canvas"
-                    style={{ textAlign: 'left', cursor: 'pointer', borderColor: 'var(--color-accent-hanko)' }}
-                    onClick={() => {
-                      setKanjiInitialStage(1);
-                      setActiveTab('kanji');
-                    }}
-                  >
-                    <div style={{ fontWeight: 700, color: 'var(--color-ink-hanko)' }}>2. Keisei &amp; Menulis</div>
-                    <div style={{ fontSize: 12.5, color: 'var(--color-ink-secondary)', marginTop: 4 }}>
-                      Pola bunyi On&apos;yomi + latihan tulis 3 tahap berfont buku teks Kyōkasho.
-                    </div>
-                  </button>
-
-                  <button
-                    type="button"
-                    className="card-canvas"
-                    style={{ textAlign: 'left', cursor: 'pointer' }}
-                    onClick={() => setActiveTab('grammar')}
-                  >
-                    <div style={{ fontWeight: 700, color: 'var(--color-ink-particle)' }}>3. Grammar &amp; Refleks</div>
-                    <div style={{ fontSize: 12.5, color: 'var(--color-ink-secondary)', marginTop: 4 }}>
-                      Susun kalimat S-O-V dengan peran partikel &amp; latih konjugasi spontan.
-                    </div>
-                  </button>
-
-                  <button
-                    type="button"
-                    className="card-canvas"
-                    style={{ textAlign: 'left', cursor: 'pointer' }}
-                    onClick={() => setActiveTab('immersion')}
-                  >
-                    <div style={{ fontWeight: 700, color: 'var(--color-ink-keisei)' }}>4. Dynamic Furigana</div>
-                    <div style={{ fontSize: 12.5, color: 'var(--color-ink-secondary)', marginTop: 4 }}>
-                      Baca cerita i+1 tanpa furigana pada kanji hafal + Blind Audio &amp; Shadowing.
-                    </div>
-                  </button>
+                <div className="grid-3">
+                  {N5_CHAPTERS.filter((c) => c.id !== 'all').map((ch) => {
+                    const chapItems = KANJI_N5_ALL.filter((k) => k.chapter === ch.id);
+                    const done = chapItems.filter((k) => Boolean(progress.masteredKanji[k.kanji])).length;
+                    const firstTodo = chapItems.find((k) => !progress.masteredKanji[k.kanji]) || chapItems[0];
+                    return (
+                      <button
+                        key={ch.id}
+                        type="button"
+                        onClick={() => openKanjiForPractice(firstTodo.kanji, 1)}
+                        className="card-canvas"
+                        style={{ textAlign: 'left', display: 'flex', flexDirection: 'column', gap: 6 }}
+                      >
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <span style={{ fontWeight: 700, fontSize: 13.5 }}>{ch.label}</span>
+                          <span className={`badge ${done === chapItems.length ? 'badge-bushu' : 'badge-hanko'}`} style={{ padding: '1px 8px', fontSize: 11 }}>
+                            {done}/{chapItems.length}
+                          </span>
+                        </div>
+                        <div style={{ fontSize: 12, color: 'var(--color-ink-secondary)' }}>{ch.desc}</div>
+                        <div className="font-kyokasho" style={{ fontSize: 17, color: 'var(--color-ink-primary)', letterSpacing: 2 }}>
+                          {chapItems.slice(0, 8).map((k) => k.kanji).join(' ')}
+                          {chapItems.length > 8 ? ' …' : ''}
+                        </div>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
-              {/* Action Cards: Blind Writing Review & Kana Skip */}
+              {/* Quick Study Modules */}
               <div className="grid-2">
                 <div className="card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 14 }}>
                   <div>
-                    <span className="badge badge-hanko">Muscle Memory Recall</span>
+                    <span className="badge badge-hanko">Muscle Memory · Blind Recall</span>
                     <h3 style={{ fontSize: 18, marginTop: 8 }}>
-                      {dueBlindWriteCount > 0
-                        ? `${dueBlindWriteCount} Kanji Menunggu Latihan Tulis & Stempel Hanko`
-                        : 'Semua Kanji Sampel N5 Telah Lulus Stempel Hanko!'}
+                      Uji Tulis Tanpa Bayangan ({remainingN5.length} Kanji Tersisa)
                     </h3>
                     <p style={{ fontSize: 13, color: 'var(--color-ink-secondary)', margin: '6px 0 0' }}>
-                      Uji kemampuan menulis kanji langsung dari soal kosakata Hiragana di kanvas kosong (Tahap 3 Blind Recall).
+                      Validasi vektor <em>KanjiVG</em> memeriksa urutan &amp; arah tarikan goresan Anda secara langsung dari soal kosakata Hiragana.
                     </p>
                   </div>
                   <button
                     type="button"
                     className="btn btn-primary"
-                    onClick={() => {
-                      setKanjiInitialStage(3);
-                      setActiveTab('kanji');
-                    }}
+                    onClick={() => openKanjiForPractice(nextRecommendedKanji.kanji, 3)}
                   >
-                    Buka Blind Recall Canvas →
+                    Mulai Blind Recall 「{nextRecommendedKanji.kanji}」 →
                   </button>
                 </div>
 
                 <div className="card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 14 }}>
                   <div>
-                    <span className="badge badge-bushu">
-                      {progress.kanaPassed ? '✓ Fondasi Kana Lulus' : 'Pemula / Penempatan Level'}
-                    </span>
-                    <h3 style={{ fontSize: 18, marginTop: 8 }}>Fondasi Hiragana &amp; Katakana + Skip Test</h3>
+                    <span className="badge badge-keisei">Comprehensible Input (i + 1)</span>
+                    <h3 style={{ fontSize: 18, marginTop: 8 }}>3 Bab Cerita Dynamic Furigana &amp; Blind Audio</h3>
                     <p style={{ fontSize: 13, color: 'var(--color-ink-secondary)', margin: '6px 0 0' }}>
-                      Pelajari perbedaan huruf mirip (き, さ, シ vs ツ, ソ vs ン) dalam bentuk tulisan tangan asli Jepang.
+                      Latih pendengaran tanpa teks terlebih dahulu, lalu baca cerita dengan furigana yang otomatis beradaptasi sesuai hafalan 103 Kanji Anda.
                     </p>
                   </div>
-                  <button type="button" className="btn btn-secondary" onClick={() => setActiveTab('kana')}>
-                    Buka Modul Kana &amp; Skip Test →
+                  <button type="button" className="btn btn-secondary" onClick={() => setActiveTab('immersion')}>
+                    Buka Immersion Studio →
                   </button>
                 </div>
               </div>
@@ -338,6 +323,8 @@ export default function App() {
           {activeTab === 'kanji' && (
             <KanjiStudioView
               initialStage={kanjiInitialStage}
+              selectedKanjiChar={selectedKanjiChar}
+              onSelectKanjiChar={setSelectedKanjiChar}
               theme={progress.theme}
               masteredKanji={progress.masteredKanji}
               onPassKanji={handlePassKanji}
@@ -347,10 +334,7 @@ export default function App() {
           {activeTab === 'tree' && (
             <BushuTreeView
               masteredKanji={progress.masteredKanji}
-              onOpenKanjiStudio={() => {
-                setKanjiInitialStage(1);
-                setActiveTab('kanji');
-              }}
+              onPracticeKanji={(ch) => openKanjiForPractice(ch, 1)}
             />
           )}
 
@@ -360,6 +344,7 @@ export default function App() {
             <ImmersionStoryView
               masteredKanji={progress.masteredKanji}
               onToggleKanjiMastery={handleToggleStoryKanji}
+              onPracticeKanji={(ch) => openKanjiForPractice(ch, 1)}
             />
           )}
 
