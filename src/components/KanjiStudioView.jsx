@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { KANJI_N5_ALL, N5_CHAPTERS } from '../data/kanji103N5';
+import { CHAPTERS_BY_LEVEL, KANJI_BY_LEVEL, LEVELS, loadStrokePaths } from '../data/kanjiCatalog';
 import { speakJapanese } from '../utils/learningEngine';
 import HandwritingCanvas from './HandwritingCanvas';
 
@@ -9,8 +9,15 @@ export default function KanjiStudioView({
   onSelectKanjiChar,
   theme,
   masteredKanji,
-  onPassKanji
+  onPassKanji,
+  level = 'N5',
+  onChangeLevel = () => {}
 }) {
+  const KANJI_N5_ALL = KANJI_BY_LEVEL[level];
+  const N5_CHAPTERS = useMemo(
+    () => [{ id: 'all', label: `Semua ${level} (${KANJI_N5_ALL.length})` }, ...CHAPTERS_BY_LEVEL[level]],
+    [level, KANJI_N5_ALL.length]
+  );
   const [chapter, setChapter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all'); // 'all' | 'todo' | 'mastered'
   const [query, setQuery] = useState('');
@@ -30,6 +37,11 @@ export default function KanjiStudioView({
     }
   }, [selectedKanjiChar]);
 
+  useEffect(() => {
+    setChapter('all');
+    setActiveChar((cur) => (KANJI_N5_ALL.some((k) => k.kanji === cur) ? cur : KANJI_N5_ALL[0].kanji));
+  }, [level]);
+
   const filteredList = useMemo(() => {
     const q = query.trim().toLowerCase();
     return KANJI_N5_ALL.filter((item) => {
@@ -46,11 +58,32 @@ export default function KanjiStudioView({
         item.vocab.some((v) => v.word.includes(q) || v.hira.includes(q) || v.mean.toLowerCase().includes(q))
       );
     });
-  }, [chapter, statusFilter, query, masteredKanji]);
+  }, [chapter, statusFilter, query, masteredKanji, KANJI_N5_ALL]);
 
   const lesson = useMemo(
     () => KANJI_N5_ALL.find((k) => k.kanji === activeChar) || filteredList[0] || KANJI_N5_ALL[0],
-    [activeChar, filteredList]
+    [activeChar, filteredList, KANJI_N5_ALL]
+  );
+
+  // Vektor goresan N4/N3 dimuat lazy
+  const [strokeState, setStrokeState] = useState({ kanji: null, paths: [] });
+  useEffect(() => {
+    let alive = true;
+    if (lesson.strokePaths && lesson.strokePaths.length) {
+      setStrokeState({ kanji: lesson.kanji, paths: lesson.strokePaths });
+      return undefined;
+    }
+    loadStrokePaths(lesson.kanji).then((paths) => {
+      if (alive) setStrokeState({ kanji: lesson.kanji, paths });
+    });
+    return () => {
+      alive = false;
+    };
+  }, [lesson]);
+  const strokesReady = strokeState.kanji === lesson.kanji;
+  const canvasLesson = useMemo(
+    () => ({ ...lesson, strokePaths: strokesReady ? strokeState.paths : [] }),
+    [lesson, strokesReady, strokeState]
   );
 
   // Find related N5 Kanji sharing the same Radical or Phonetic component
@@ -62,7 +95,7 @@ export default function KanjiStudioView({
           (lesson.phoneticComponent && k.phoneticComponent === lesson.phoneticComponent) ||
           k.parts.some((p) => p.glyph === lesson.kanji || lesson.parts.some((lp) => lp.glyph === p.glyph)))
     ).slice(0, 6);
-  }, [lesson]);
+  }, [lesson, KANJI_N5_ALL]);
 
   function selectChar(ch) {
     setActiveChar(ch);
@@ -84,9 +117,18 @@ export default function KanjiStudioView({
       <div className="card" style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-            <span className="badge badge-hanko">Kurikulum Penuh · 103 Kanji JLPT N5</span>
+            <div className="segmented small">
+              {LEVELS.map((l) => (
+                <button key={l.id} type="button" className={level === l.id ? 'active' : ''} onClick={() => onChangeLevel(l.id)}>
+                  {l.emoji} {l.id}
+                </button>
+              ))}
+            </div>
             <span style={{ fontSize: 12.5, color: 'var(--color-ink-secondary)' }}>
-              Menampilkan <strong>{filteredList.length}</strong> dari 103 Kanji
+              Menampilkan <strong>{filteredList.length}</strong> dari {KANJI_N5_ALL.length} Kanji {level} ·{' '}
+              <strong style={{ color: 'var(--color-ink-bushu)' }}>
+                {KANJI_N5_ALL.filter((k) => masteredKanji[k.kanji]).length} dikuasai
+              </strong>
             </span>
           </div>
 
@@ -214,7 +256,8 @@ export default function KanjiStudioView({
       {/* ACTIVE KANJI HEADER & PREV/NEXT BAR */}
       <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
-          <span className="badge badge-hanko">#{lesson.order} / 103</span>
+          <span className={`lvl-tag lvl-${level.toLowerCase()}`}>{level}</span>
+          <span className="badge badge-hanko">#{lesson.levelOrder || lesson.order} / {KANJI_N5_ALL.length}</span>
           <span style={{ fontSize: 14, fontWeight: 700 }}>{lesson.kanji} — {lesson.meaning}</span>
           <span style={{ fontSize: 13, color: 'var(--color-ink-secondary)' }}>
             ({lesson.strokes} goresan · On: <strong>{lesson.onyomi}</strong> · Kun: <strong>{lesson.kunyomi}</strong>)
@@ -285,7 +328,7 @@ export default function KanjiStudioView({
                   border: '2px solid var(--color-accent-hanko)'
                 }}
               >
-                <div style={{ fontSize: 10, fontWeight: 700, color: 'var(--color-ink-hanko)' }}>KANJI N5</div>
+                <div style={{ fontSize: 10, fontWeight: 700, color: 'var(--color-ink-hanko)' }}>KANJI {level}</div>
                 <div className="font-kyokasho" style={{ fontSize: 40, fontWeight: 600, lineHeight: 1.15, margin: '2px 0' }}>
                   {lesson.kanji}
                 </div>
@@ -331,7 +374,7 @@ export default function KanjiStudioView({
           {relatedSiblings.length > 0 && (
             <div className="card">
               <div style={{ fontSize: 11.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.6, color: 'var(--color-ink-muted)', marginBottom: 10 }}>
-                3. Kanji N5 Sekeluarga (Komponen / Bushu Serupa — Klik untuk Pindah)
+                3. Kanji {level} Sekeluarga (Komponen / Bushu Serupa — Klik untuk Pindah)
               </div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                 {relatedSiblings.map((sib) => (
@@ -352,14 +395,21 @@ export default function KanjiStudioView({
         </div>
 
         {/* RIGHT: REAL-TIME KANJIVG VECTOR HANDWRITING PAD */}
+        {strokesReady ? (
         <HandwritingCanvas
-          lesson={lesson}
+          lesson={canvasLesson}
           stage={stage}
           onChangeStage={setStage}
           theme={theme}
           onPassKanji={onPassKanji}
           onNextKanji={() => stepKanji(1)}
         />
+        ) : (
+          <div className="card" style={{ minHeight: 360, display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: 10 }}>
+            <div className="spinner" />
+            <div style={{ fontSize: 13, color: 'var(--color-ink-secondary)' }}>Memuat vektor goresan KanjiVG…</div>
+          </div>
+        )}
       </div>
     </div>
   );

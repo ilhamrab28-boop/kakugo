@@ -1,12 +1,13 @@
 {
   "name": "kakugo-pwa",
   "private": true,
-  "version": "0.1.0",
-  "description": "KakuGo (書く語) — Aplikasi PWA Belajar Bahasa Jepang (Bushu, Keisei Moji, Kakijun Handwriting, Grammar & Dynamic Furigana)",
+  "version": "0.2.0",
+  "description": "KakuGo (書く語) — Aplikasi PWA Belajar Bahasa Jepang JLPT N5–N3 (Bushu, Kakijun, Grammar, Kuis, SRS & Dynamic Furigana)",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "data:n4n3": "node scripts/fetch-kanjivg-n4n3.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

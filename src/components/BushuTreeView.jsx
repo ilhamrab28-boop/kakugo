@@ -1,6 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { BUSHU_FAMILIES_N5 } from '../data/grammarAndStoriesN5';
-import { KANJI_N5_ALL } from '../data/kanji103N5';
+import { KANJI_ALL, KANJI_MAP } from '../data/kanjiCatalog';
+
+const VARIANTS = { 水: ['氵'], 人: ['亻'], 食: ['飠'], 言: ['訁'], 木: [], 日: [], 口: [], 宀: ['广'], 雨: [], 貝: [], 門: [] };
 import { speakJapanese } from '../utils/learningEngine';
 
 export default function BushuTreeView({ masteredKanji, onPracticeKanji }) {
@@ -8,15 +10,20 @@ export default function BushuTreeView({ masteredKanji, onPracticeKanji }) {
   const family = BUSHU_FAMILIES_N5.find((f) => f.id === selectedId) || BUSHU_FAMILIES_N5[0];
 
   const familyNodes = useMemo(() => {
-    const byChar = new Map(KANJI_N5_ALL.map((k) => [k.kanji, k]));
-    return family.kanjiList.map((ch) => byChar.get(ch)).filter(Boolean);
+    const base = family.kanjiList.map((ch) => KANJI_MAP.get(ch)).filter(Boolean);
+    const glyphs = [...family.glyph].filter((c) => /[\u2E80-\u9FFF]/.test(c));
+    const all = new Set(glyphs.flatMap((g) => [g, ...(VARIANTS[g] || [])]));
+    const advanced = KANJI_ALL.filter(
+      (k) => k.level !== 'N5' && !family.kanjiList.includes(k.kanji) && (all.has(k.radical) || k.parts.some((p) => all.has(p.glyph)))
+    );
+    return [...base, ...advanced];
   }, [family]);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
       <div>
-        <span className="badge badge-bushu">Topological Dependency Graph · 8 Keluarga Bushu Inti N5</span>
-        <h2 style={{ fontSize: 22, marginTop: 8 }}>Peta Pohon Komponen Bushu → Membuka 103 Kanji N5</h2>
+        <span className="badge badge-bushu">Topological Dependency Graph · 8 Keluarga Bushu Inti · N5 → N3</span>
+        <h2 style={{ fontSize: 22, marginTop: 8 }}>Peta Pohon Komponen Bushu → Membuka Kanji N5, N4 &amp; N3</h2>
         <p style={{ fontSize: 13.5, color: 'var(--color-ink-secondary)', margin: '4px 0 0' }}>
           Pilih keluarga radikal dasar di bawah, lalu klik kanji mana saja untuk langsung berlatih urutan goresan vektornya di Kanji Studio.
         </p>
@@ -92,7 +99,7 @@ export default function BushuTreeView({ masteredKanji, onPracticeKanji }) {
                   </div>
                   <div>
                     <div style={{ fontWeight: 700, fontSize: 14.5 }}>
-                      #{node.order} {node.meaning} ({node.strokes} goresan)
+                      <span className={`lvl-tag lvl-${node.level.toLowerCase()}`}>{node.level}</span> {node.meaning} ({node.strokes} goresan)
                     </div>
                     <div className="font-jp" style={{ fontSize: 12, color: 'var(--color-ink-secondary)' }}>
                       On: {node.onyomi} · Kun: {node.kunyomi}

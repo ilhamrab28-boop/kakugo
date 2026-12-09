@@ -1,17 +1,31 @@
 import React, { useRef, useState } from 'react';
 import { IMMERSION_STORIES_N5 } from '../data/grammarAndStoriesN5';
-import { KANJI_N5_ALL } from '../data/kanji103N5';
+import { KANJI_MAP } from '../data/kanjiCatalog';
+import { buildAdvancedStories } from '../data/grammarStoriesN4N3';
 import { speakJapanese } from '../utils/learningEngine';
 
-const N5_CHAR_SET = new Set(KANJI_N5_ALL.map((k) => k.kanji));
+function describeKanji(ch) {
+  const k = KANJI_MAP.get(ch);
+  if (!k) return `${ch} (kanji konteks +1)`;
+  const parts = k.parts.filter((p) => p.glyph !== ch).map((p) => p.glyph);
+  return `${ch} [${k.level}] ${k.meaning}${parts.length ? ` = ${parts.join(' + ')}` : ''}`;
+}
+
+const ALL_STORIES = [
+  ...IMMERSION_STORIES_N5.map((s) => ({ ...s, level: 'N5' })),
+  ...buildAdvancedStories(describeKanji)
+];
 
 export default function ImmersionStoryView({
   masteredKanji,
   onToggleKanjiMastery,
-  onPracticeKanji
+  onPracticeKanji,
+  level = 'N5',
+  completedStoryIds = [],
+  onCompleteStory = () => {}
 }) {
-  const [storyIdx, setStoryIdx] = useState(0);
-  const story = IMMERSION_STORIES_N5[storyIdx];
+  const [storyIdx, setStoryIdx] = useState(() => Math.max(0, ALL_STORIES.findIndex((s) => s.level === level)));
+  const story = ALL_STORIES[storyIdx];
   const [listenStep, setListenStep] = useState(1);
   const [quizAnswer, setQuizAnswer] = useState(null);
   const [dynamicFurigana, setDynamicFurigana] = useState(true);
@@ -33,7 +47,7 @@ export default function ImmersionStoryView({
     setListenStep(1);
     setQuizAnswer(null);
     setShowTranslation(false);
-    const nextWords = IMMERSION_STORIES_N5[nextIdx].tokens.filter((t) => t.key);
+    const nextWords = ALL_STORIES[nextIdx].tokens.filter((t) => t.key);
     setSelectedKey(nextWords[0]?.key || '');
   }
 
@@ -70,20 +84,22 @@ export default function ImmersionStoryView({
   }
 
   const inspectedMastered = isTokenMastered(inspected);
-  const firstPracticeableKanji = (inspected.kanjiChars || []).find((c) => N5_CHAR_SET.has(c));
+  const firstPracticeableKanji = (inspected.kanjiChars || []).find((c) => KANJI_MAP.has(c));
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
       {/* STORY CHAPTER PICKER */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-        {IMMERSION_STORIES_N5.map((st, idx) => (
+      <div className="story-picker">
+        {ALL_STORIES.map((st, idx) => (
           <button
             key={st.id}
             type="button"
             onClick={() => selectStory(idx)}
-            className={`btn ${idx === storyIdx ? 'btn-primary' : 'btn-secondary'}`}
+            className={`story-chip ${idx === storyIdx ? 'active' : ''}`}
           >
-            {st.title}
+            <span className={`lvl-tag lvl-${st.level.toLowerCase()}`}>{st.level}</span>
+            <span>{st.title.replace(/^N\d · /, '')}</span>
+            {completedStoryIds.includes(st.id) && <span className="done-tick">✓</span>}
           </button>
         ))}
       </div>
@@ -155,7 +171,10 @@ export default function ImmersionStoryView({
                     type="button"
                     onClick={() => {
                       setQuizAnswer(opt.id);
-                      if (opt.correct) setListenStep(3);
+                      if (opt.correct) {
+                        onCompleteStory(story.id);
+                        setListenStep(3);
+                      }
                     }}
                     className="btn btn-subtle"
                     style={{
@@ -186,7 +205,7 @@ export default function ImmersionStoryView({
       <div className="split-studio">
         <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-            <span className="badge badge-bushu">Dynamic Furigana Reader (Sinkron 103 Kanji FSRS)</span>
+            <span className="badge badge-bushu">Dynamic Furigana Reader (Sinkron FSRS N5–N3)</span>
             <label style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 12.5, cursor: 'pointer' }}>
               <input
                 type="checkbox"

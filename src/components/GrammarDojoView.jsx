@@ -1,16 +1,72 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { CONJUGATION_DRILLS_N5, GRAMMAR_PUZZLES_N5 } from '../data/grammarAndStoriesN5';
+import { CONJUGATION_DRILLS_ADV, GRAMMAR_PATTERNS } from '../data/grammarStoriesN4N3';
 import { speakJapanese } from '../utils/learningEngine';
+import GrammarPatternDeck from './GrammarPatternDeck';
 
-export default function GrammarDojoView() {
+const LEVEL_TABS = [
+  { id: 'N5', label: '🌱 N5 · Partikel S-O-V', count: GRAMMAR_PUZZLES_N5.length },
+  { id: 'N4', label: '🌸 N4 · Pola & Bentuk Kata', count: GRAMMAR_PATTERNS.filter((g) => g.level === 'N4').length },
+  { id: 'N3', label: '🗻 N3 · Pola Menengah', count: GRAMMAR_PATTERNS.filter((g) => g.level === 'N3').length }
+];
+
+export default function GrammarDojoView({ level = 'N5', onEarnXp = () => {}, completedGrammarIds = [], onCompleteGrammar = () => {} }) {
+  const [gLevel, setGLevel] = useState(level);
+  useEffect(() => setGLevel(level), [level]);
+  const drills = gLevel === 'N5' ? CONJUGATION_DRILLS_N5 : CONJUGATION_DRILLS_ADV.filter((d) => d.level === gLevel);
+  const rewardedRef = useRef(new Set());
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <div className="card hero-mini">
+        <div>
+          <span className="badge badge-particle">文法 Grammar Dojo · N5 → N3</span>
+          <h2 style={{ fontSize: 22, marginTop: 8 }}>Kuasai pola kalimat hingga JLPT N3</h2>
+          <p style={{ fontSize: 13, color: 'var(--color-ink-secondary)', margin: '4px 0 0' }}>
+            Setiap jawaban benar memberi XP. Pola yang lulus kuis ditandai ✓ dan tersimpan otomatis.
+          </p>
+        </div>
+        <div className="segmented">
+          {LEVEL_TABS.map((t) => (
+            <button key={t.id} type="button" className={gLevel === t.id ? 'active' : ''} onClick={() => setGLevel(t.id)}>
+              {t.label} <span className="seg-count">{t.count}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="split-studio">
+        {gLevel === 'N5' ? (
+          <ParticlePuzzlePanel
+            onSolved={(id) => {
+              if (!rewardedRef.current.has(id)) {
+                rewardedRef.current.add(id);
+                onEarnXp(10, 'Partikel tepat');
+                onCompleteGrammar(id);
+              }
+            }}
+          />
+        ) : (
+          <GrammarPatternDeck
+            key={gLevel}
+            level={gLevel}
+            completedIds={completedGrammarIds}
+            onCorrect={(id) => {
+              if (!completedGrammarIds.includes(id)) onEarnXp(12, 'Pola grammar dikuasai');
+              onCompleteGrammar(id);
+            }}
+          />
+        )}
+        <ConjugationPanel key={`conj-${gLevel}`} drills={drills} onCorrect={() => onEarnXp(5, 'Konjugasi tepat')} />
+      </div>
+    </div>
+  );
+}
+
+function ParticlePuzzlePanel({ onSolved }) {
   const [puzzleIdx, setPuzzleIdx] = useState(0);
   const puzzle = GRAMMAR_PUZZLES_N5[puzzleIdx];
   const [slots, setSlots] = useState(Array(puzzle.expected.length).fill(null));
 
-  const [conjIdx, setConjIdx] = useState(0);
-  const [pickedConj, setPickedConj] = useState(null);
-  const [conjStreak, setConjStreak] = useState(0);
-  const drill = CONJUGATION_DRILLS_N5[conjIdx];
 
   function switchPuzzle(nextIdx) {
     setPuzzleIdx(nextIdx);
@@ -34,9 +90,12 @@ export default function GrammarDojoView() {
   const allFilled = slots.every(Boolean);
   const isCorrect = allFilled && slots.every((val, i) => val === puzzle.expected[i]);
 
+  useEffect(() => {
+    if (isCorrect) onSolved(puzzle.id);
+  }, [isCorrect, puzzle.id]);
+
   return (
-    <div className="split-studio">
-      {/* LEFT: 6 N5 S-O-V Particle Role Puzzles */}
+    <>
       <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
           <span className="badge badge-particle">助詞 · {puzzle.level}</span>
@@ -186,11 +245,20 @@ export default function GrammarDojoView() {
           ))}
         </div>
       </div>
+    </>
+  );
+}
 
-      {/* RIGHT: 10 Verb & Adjective Conjugation Reflex Drills */}
+function ConjugationPanel({ drills, onCorrect }) {
+  const [conjIdx, setConjIdx] = useState(0);
+  const [pickedConj, setPickedConj] = useState(null);
+  const [conjStreak, setConjStreak] = useState(0);
+  const drill = drills[conjIdx % drills.length];
+
+  return (
       <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <span className="badge badge-hanko">⚡ Konjugasi Refleks ({conjIdx + 1}/{CONJUGATION_DRILLS_N5.length})</span>
+          <span className="badge badge-hanko">⚡ Konjugasi Refleks ({conjIdx + 1}/{drills.length})</span>
           <span className="badge badge-bushu">Streak: {conjStreak}🔥</span>
         </div>
 
@@ -226,6 +294,7 @@ export default function GrammarDojoView() {
                 onClick={() => {
                   if (!pickedConj) {
                     setConjStreak((s) => (opt === drill.answer ? s + 1 : 0));
+                    if (opt === drill.answer) onCorrect();
                   }
                   setPickedConj(opt);
                   if (opt === drill.answer) speakJapanese(opt.split(' ')[0]);
@@ -254,7 +323,7 @@ export default function GrammarDojoView() {
             type="button"
             className="btn btn-primary btn-icon"
             onClick={() => {
-              setConjIdx((conjIdx + 1) % CONJUGATION_DRILLS_N5.length);
+              setConjIdx((conjIdx + 1) % drills.length);
               setPickedConj(null);
             }}
           >
@@ -262,6 +331,5 @@ export default function GrammarDojoView() {
           </button>
         </div>
       </div>
-    </div>
   );
 }

@@ -93,3 +93,20 @@
   --font-jp-kyokasho: 'Klee One', 'UD Digi Kyokasho N-R', 'Yu Kyokasho', 'Hiragino Maru Gothic ProN', serif;
   --font-jp-hanko: 'Shippori Mincho', 'Yu Mincho', serif;
 }
+
+/* Warna level JLPT (v2) */
+:root,
+[data-theme="washi"] {
+  --lvl-n5: #3E9B5A;
+  --lvl-n4: #E0679A;
+  --lvl-n3: #4B6FD6;
+  --hero-grad: linear-gradient(135deg, #D94E34 0%, #E8743B 45%, #F2B33D 100%);
+  --gold: #E9A923;
+}
+[data-theme="sumi"] {
+  --lvl-n5: #5DBB78;
+  --lvl-n4: #F08DB8;
+  --lvl-n3: #7C9BF0;
+  --hero-grad: linear-gradient(135deg, #7A2A1C 0%, #A2462A 50%, #B07A22 100%);
+  --gold: #F2C24E;
+}
