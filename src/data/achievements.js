@@ -14,5 +14,6 @@ export const ACHIEVEMENTS = [
   { id: 'reviewer', icon: 'repeat', title: 'Penjaga Ingatan', desc: 'Selesaikan 30 review SRS', check: (s) => s.reviews >= 30 },
   { id: 'grammar-10', icon: 'puzzle', title: 'Arsitek Kalimat', desc: 'Kuasai 10 pola grammar', check: (s) => s.grammar >= 10 },
   { id: 'stories', icon: 'book', title: 'Kutu Buku', desc: 'Lulus kuis 4 cerita', check: (s) => s.stories >= 4 },
+  { id: 'kotoba-100', icon: 'languages', title: 'Kolektor Kotoba', desc: 'Hafalkan 100 kosakata', check: (s) => (s.kotoba || 0) >= 100 },
   { id: 'xp-1000', icon: 'gem', title: 'Seribu XP', desc: 'Kumpulkan 1.000 XP', check: (s) => s.xp >= 1000 }
 ];

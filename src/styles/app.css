@@ -96,7 +96,7 @@ button {
   }
   .mobile-bottom-nav {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(6, 1fr);
     gap: 4px;
     position: fixed;
     bottom: 0;
@@ -743,3 +743,43 @@ svg.lucide, .btn svg, .badge svg { flex-shrink: 0; }
 .choice-chip svg, .segmented button svg { opacity: 0.9; }
 .done-tick { display: inline-flex; }
 .pattern-dot { display: inline-flex; align-items: center; justify-content: center; }
+
+/* ===== v2.2 Daftar Kotoba ===== */
+.kotoba-progress { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 12.5px; max-width: 420px; }
+.kotoba-progress .unit-track { height: 7px; }
+.search-box {
+  flex: 1; min-width: 200px; display: flex; align-items: center; gap: 8px; padding: 7px 12px;
+  border: 1px solid var(--color-border-subtle, rgba(0,0,0,0.12)); border-radius: 10px; background: var(--color-bg-canvas); color: var(--color-ink-muted);
+}
+.search-box input { flex: 1; border: none; outline: none; background: transparent; font: inherit; font-size: 13.5px; color: var(--color-ink-primary); }
+.kotoba-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+.kotoba-card {
+  position: relative; display: flex; flex-direction: column; gap: 2px; padding: 10px 12px 12px; border-radius: 14px;
+  background: var(--color-bg-surface, var(--color-bg-canvas)); border: 1px solid var(--color-border-subtle, rgba(0,0,0,0.1));
+  transition: transform .15s ease, border-color .15s ease;
+}
+.kotoba-card:hover { transform: translateY(-2px); border-color: var(--color-semantic-keisei); }
+.kotoba-card.known { border-color: var(--color-semantic-bushu); background: linear-gradient(180deg, color-mix(in srgb, var(--color-semantic-bushu) 9%, transparent), transparent 70%); }
+.kotoba-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.kotoba-cat { font-size: 10.5px; font-weight: 700; letter-spacing: .02em; padding: 2px 8px; border-radius: 99px; background: var(--color-bg-subtle); color: var(--color-ink-secondary); }
+.kotoba-reading { font-size: 12px; color: var(--color-ink-keisei, var(--color-ink-secondary)); }
+.kotoba-word { font-size: 24px; font-weight: 700; line-height: 1.25; word-break: keep-all; }
+.kotoba-mean { font-size: 13px; color: var(--color-ink-secondary); margin-top: 2px; transition: filter .2s ease; }
+.kotoba-mean.hidden { filter: blur(5px); cursor: pointer; user-select: none; }
+.kotoba-kanji { display: flex; gap: 4px; margin-top: 8px; flex-wrap: wrap; }
+.kotoba-kanji button {
+  width: 28px; height: 28px; border-radius: 8px; border: 1px dashed var(--color-border-subtle, rgba(0,0,0,0.18));
+  background: transparent; font-size: 16px; color: var(--color-ink-primary); cursor: pointer;
+}
+.kotoba-kanji button:hover { border-style: solid; border-color: var(--color-accent-hanko); color: var(--color-ink-hanko); }
+.icon-btn {
+  width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px;
+  border: none; background: var(--color-bg-subtle); color: var(--color-ink-secondary); cursor: pointer;
+}
+.icon-btn:hover { color: var(--color-ink-primary); }
+.icon-btn.on { background: var(--color-semantic-bushu); color: #FFFFFF; }
+@media (max-width: 860px) {
+  .kotoba-grid { grid-template-columns: repeat(2, 1fr); }
+  .kotoba-word { font-size: 20px; }
+  .mobile-bottom-nav .mnav-item { font-size: 10px; }
+}

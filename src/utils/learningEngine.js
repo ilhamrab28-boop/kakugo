@@ -17,6 +17,8 @@ const DEFAULT_STATE = {
   },
   completedGrammarIds: [],
   completedStoryIds: [],
+  knownWords: {},
+  kotobaSeen: {},
   // --- Gamifikasi (v2) ---
   level: 'N5',
   xp: 0,

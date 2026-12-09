@@ -1,7 +1,7 @@
 // Sistem ikon KakuGo: Lucide (ISC) + ikon kustom bertema Jepang.
 import React from 'react';
 import {
-  Award, BookOpen, Brush, Castle, Crown, Flame, Flower2, Gem, Mountain, Puzzle, Repeat, Sparkles, Sprout, Target, Trees, Zap
+  Award, BookOpen, Brush, Castle, Crown, Flame, Flower2, Gem, Languages, Mountain, Puzzle, Repeat, Sparkles, Sprout, Target, Trees, Zap
 } from 'lucide-react';
 
 export * from 'lucide-react';
@@ -64,7 +64,7 @@ export function LevelIcon({ level, size = 16, ...rest }) {
 
 const ACHV_ICONS = {
   brush: Brush, sprout: Sprout, trees: Trees, flower: Flower2, castle: Castle, mountain: Mountain, crown: Crown,
-  flame: Flame, sparkles: Sparkles, zap: Zap, target: Target, repeat: Repeat, puzzle: Puzzle, book: BookOpen, gem: Gem, award: Award
+  flame: Flame, sparkles: Sparkles, zap: Zap, target: Target, repeat: Repeat, puzzle: Puzzle, book: BookOpen, gem: Gem, award: Award, languages: Languages
 };
 
 export function AchvIcon({ name, size = 26, ...rest }) {

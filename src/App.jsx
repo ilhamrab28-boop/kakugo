@@ -20,22 +20,25 @@ import GrammarDojoView from './components/GrammarDojoView';
 import ImmersionStoryView from './components/ImmersionStoryView';
 import KanaOnboardingView from './components/KanaOnboardingView';
 import PracticeArenaView from './components/PracticeArenaView';
+import KotobaView from './components/KotobaView';
+import { KOTOBA_BY_LEVEL } from './data/kotobaCatalog';
 import { Confetti, ProgressRing, Toasts } from './components/Celebrations';
 import {
   AchvIcon, BellOff, Bell, Check, CircleCheck, Flame, Headphones, InkBrushIcon, LevelIcon, Lock, Moon, Network, Puzzle,
-  Repeat, ScrollText, Sun, Target, ToriiIcon, KanaIcon, Trophy, TrendingUp, Zap, Award, Castle, ChevronRight, Turtle, Footprints
+  Repeat, ScrollText, Sun, Target, ToriiIcon, KanaIcon, Trophy, TrendingUp, Zap, Award, Castle, ChevronRight, Turtle, Footprints, BookOpenText
 } from './components/Icons';
 
 const NAV_ITEMS = [
   { id: 'dojo', icon: ToriiIcon, label: 'Dojo Hari Ini', shortLabel: 'Dojo' },
   { id: 'kanji', icon: InkBrushIcon, label: 'Kanji & Menulis', shortLabel: 'Kanji' },
   { id: 'arena', icon: Zap, label: 'Kuis & Review SRS', shortLabel: 'Kuis' },
+  { id: 'kotoba', icon: BookOpenText, label: 'Daftar Kotoba', shortLabel: 'Kotoba' },
   { id: 'grammar', icon: Puzzle, label: 'Grammar N5–N3', shortLabel: 'Grammar' },
   { id: 'immersion', icon: Headphones, label: 'Cerita & Listening', shortLabel: 'Cerita' },
   { id: 'tree', icon: Network, label: 'Pohon Bushu', shortLabel: 'Bushu' },
   { id: 'kana', icon: KanaIcon, label: 'Tabel Kana & Skip', shortLabel: 'Kana' }
 ];
-const MOBILE_NAV = ['dojo', 'kanji', 'arena', 'grammar', 'immersion'];
+const MOBILE_NAV = ['dojo', 'kanji', 'kotoba', 'arena', 'grammar', 'immersion'];
 
 function greeting() {
   const h = new Date().getHours();
@@ -181,6 +184,33 @@ export default function App() {
     celebrate();
   }
 
+  function handleToggleKnown(word, known) {
+    const prev = progressRef.current;
+    const map = prev.knownWords || {};
+    if (known) {
+      if (map[word]) return;
+      const firstTime = !(prev.kotobaSeen || {})[word];
+      const mutate = (s) => ({
+        ...s,
+        knownWords: { ...(s.knownWords || {}), [word]: Date.now() },
+        kotobaSeen: { ...(s.kotobaSeen || {}), [word]: 1 }
+      });
+      if (firstTime) earn(2, 'Kotoba hafal', {}, mutate);
+      else {
+        const n = mutate(prev);
+        progressRef.current = n;
+        setProgress(n);
+      }
+    } else {
+      if (!map[word]) return;
+      const next = { ...map };
+      delete next[word];
+      const n = { ...prev, knownWords: next };
+      progressRef.current = n;
+      setProgress(n);
+    }
+  }
+
   // ---- Statistik turunan ----
   const byLevel = useMemo(() => {
     const out = { N5: 0, N4: 0, N3: 0 };
@@ -209,6 +239,7 @@ export default function App() {
     reviews: progress.reviewCount || 0,
     grammar: progress.completedGrammarIds.length,
     stories: progress.completedStoryIds.length,
+    kotoba: Object.keys(progress.knownWords || {}).length,
     xp: progress.xp || 0
   };
   const unlocked = ACHIEVEMENTS.filter((a) => a.check(stats));
@@ -407,6 +438,7 @@ export default function App() {
                       <div className="level-desc">{l.desc}</div>
                       <div className="level-meta">
                         <span>漢 {byLevel[l.id]}/{totalByLevel[l.id]} kanji</span>
+                        <span>言 {KOTOBA_BY_LEVEL[l.id].length} kata</span>
                         <span>文 {grammarCount} pola</span>
                         <span>{level === l.id ? <span className="inline-ic"><CircleCheck size={13} /> Aktif</span> : <span className="inline-ic">Pilih <ChevronRight size={13} /></span>}</span>
                       </div>
@@ -547,6 +579,16 @@ export default function App() {
 
           {activeTab === 'tree' && (
             <BushuTreeView masteredKanji={progress.masteredKanji} onPracticeKanji={(ch) => openKanjiForPractice(ch, 1)} />
+          )}
+
+          {activeTab === 'kotoba' && (
+            <KotobaView
+              level={level}
+              onChangeLevel={setLevel}
+              knownWords={progress.knownWords || {}}
+              onToggleKnown={handleToggleKnown}
+              onPracticeKanji={(ch) => openKanjiForPractice(ch, 1)}
+            />
           )}
 
           {activeTab === 'grammar' && (
