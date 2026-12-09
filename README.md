@@ -21,7 +21,7 @@ npm run dev
 
 Repositori ini sudah dilengkapi `vercel.json` untuk Vite SPA + PWA:
 1. Buka **Vercel Dashboard** → **Add New Project**.
-2. Pilih repositori GitHub **`itnxid-lab/kakugo`**.
+2. Pilih repositori GitHub **`ilhamrab28-boop/kakugo`**.
 3. Klik **Deploy** (`Vite` dan folder `dist` otomatis terdeteksi).
 
 ---
