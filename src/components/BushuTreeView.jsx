@@ -4,6 +4,7 @@ import { KANJI_ALL, KANJI_MAP } from '../data/kanjiCatalog';
 
 const VARIANTS = { 水: ['氵'], 人: ['亻'], 食: ['飠'], 言: ['訁'], 木: [], 日: [], 口: [], 宀: ['广'], 雨: [], 貝: [], 門: [] };
 import { speakJapanese } from '../utils/learningEngine';
+import { InkBrushIcon, Volume2 } from './Icons';
 
 export default function BushuTreeView({ masteredKanji, onPracticeKanji }) {
   const [selectedId, setSelectedId] = useState(BUSHU_FAMILIES_N5[0].id);
@@ -118,7 +119,7 @@ export default function BushuTreeView({ masteredKanji, onPracticeKanji }) {
                     className={`btn btn-icon ${isMastered ? 'btn-subtle' : 'btn-primary'}`}
                     onClick={() => onPracticeKanji(node.kanji)}
                   >
-                    ✍️ {isMastered ? 'Latih Lagi' : 'Tulis'}
+                    <InkBrushIcon size={14} /> {isMastered ? 'Latih Lagi' : 'Tulis'}
                   </button>
                   {primaryVocab && (
                     <button
@@ -126,7 +127,7 @@ export default function BushuTreeView({ masteredKanji, onPracticeKanji }) {
                       className="btn btn-subtle btn-icon"
                       onClick={() => speakJapanese(primaryVocab.hira)}
                     >
-                      🔊 Audio
+                      <Volume2 size={14} /> Audio
                     </button>
                   )}
                 </div>

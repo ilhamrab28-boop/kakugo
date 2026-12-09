@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { CHAPTERS_BY_LEVEL, KANJI_BY_LEVEL, LEVELS, loadStrokePaths } from '../data/kanjiCatalog';
 import { speakJapanese } from '../utils/learningEngine';
 import HandwritingCanvas from './HandwritingCanvas';
+import { Check, ChevronLeft, ChevronRight, LevelIcon, Volume2 } from './Icons';
 
 export default function KanjiStudioView({
   initialStage = 1,
@@ -120,7 +121,7 @@ export default function KanjiStudioView({
             <div className="segmented small">
               {LEVELS.map((l) => (
                 <button key={l.id} type="button" className={level === l.id ? 'active' : ''} onClick={() => onChangeLevel(l.id)}>
-                  {l.emoji} {l.id}
+                  <LevelIcon level={l.id} size={13} /> {l.id}
                 </button>
               ))}
             </div>
@@ -163,7 +164,7 @@ export default function KanjiStudioView({
             >
               <option value="all">Semua Status</option>
               <option value="todo">Belum Dikuasai</option>
-              <option value="mastered">Sudah Lulus ✓</option>
+              <option value="mastered">Sudah Lulus</option>
             </select>
           </div>
         </div>
@@ -263,16 +264,16 @@ export default function KanjiStudioView({
             ({lesson.strokes} goresan · On: <strong>{lesson.onyomi}</strong> · Kun: <strong>{lesson.kunyomi}</strong>)
           </span>
           {masteryInfo && (
-            <span className="badge badge-bushu">✓ FSRS Stabilitas: {masteryInfo.stability}h</span>
+            <span className="badge badge-bushu"><Check size={13} /> FSRS Stabilitas: {masteryInfo.stability}h</span>
           )}
         </div>
 
         <div style={{ display: 'flex', gap: 6 }}>
           <button type="button" className="btn btn-secondary btn-icon" onClick={() => stepKanji(-1)}>
-            ← Sebelumnya
+            <ChevronLeft size={14} /> Sebelumnya
           </button>
           <button type="button" className="btn btn-secondary btn-icon" onClick={() => stepKanji(1)}>
-            Berikutnya →
+            Berikutnya <ChevronRight size={14} />
           </button>
         </div>
       </div>
@@ -344,7 +345,7 @@ export default function KanjiStudioView({
           {/* 2. Context Vocabulary */}
           <div className="card">
             <div style={{ fontSize: 11.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.6, color: 'var(--color-ink-muted)', marginBottom: 12 }}>
-              2. Kosakata Kontekstual Frekuensi Tinggi (Ketuk 🔊 untuk Audio)
+              2. Kosakata Kontekstual Frekuensi Tinggi (Ketuk Audio untuk Mendengar)
             </div>
             <div className="grid-2">
               {lesson.vocab.map((v) => (
@@ -363,7 +364,7 @@ export default function KanjiStudioView({
                     className="btn btn-subtle btn-icon"
                     onClick={() => speakJapanese(v.hira)}
                   >
-                    🔊 Audio
+                    <Volume2 size={14} /> Audio
                   </button>
                 </div>
               ))}

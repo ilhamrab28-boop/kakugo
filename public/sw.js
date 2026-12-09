@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kakugo-pwa-v2';
+const CACHE_NAME = 'kakugo-pwa-v3';
 const PRECACHE_URLS = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg'];
 
 self.addEventListener('install', (event) => {

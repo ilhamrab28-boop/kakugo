@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { evaluateKanjiStroke, sampleSvgPath } from '../utils/strokeValidator';
 import { speakJapanese } from '../utils/learningEngine';
+import { Lightbulb, Play, RotateCcw, Undo2, Volume2 } from './Icons';
 
 export default function HandwritingCanvas({
   lesson,
@@ -247,7 +248,7 @@ export default function HandwritingCanvas({
                 className="btn btn-subtle btn-icon"
                 onClick={() => speakJapanese(lesson.blindPrompt.hira)}
               >
-                🔊
+                <Volume2 size={14} />
               </button>
             </div>
             <div style={{ fontSize: 12, color: 'var(--color-ink-secondary)' }}>
@@ -391,7 +392,7 @@ export default function HandwritingCanvas({
           disabled={replayingIdx !== null}
           title="Putar animasi urutan goresan resmi KanjiVG"
         >
-          ▶ Animasi Urutan
+          <Play size={14} /> Animasi Urutan
         </button>
 
         {stage > 1 && !stamped && (
@@ -400,7 +401,7 @@ export default function HandwritingCanvas({
             className="btn btn-subtle btn-icon"
             onClick={() => setShowHintStroke(true)}
           >
-            💡 Hint Goresan
+            <Lightbulb size={14} /> Hint Goresan
           </button>
         )}
 
@@ -410,11 +411,11 @@ export default function HandwritingCanvas({
           onClick={handleUndo}
           disabled={completedCount === 0 || stamped}
         >
-          ↶ Undo
+          <Undo2 size={14} /> Undo
         </button>
 
         <button type="button" className="btn btn-subtle btn-icon" onClick={handleReset}>
-          ↻ Ulang
+          <RotateCcw size={14} /> Ulang
         </button>
 
         {stamped && (

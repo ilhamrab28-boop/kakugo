@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Check, Volume2, Zap } from './Icons';
 import { GOJUON_TABLE, KANA_LOOKALIKES, KANA_SKIP_QUESTIONS } from '../data/kanaFull';
 import { speakJapanese } from '../utils/learningEngine';
 
@@ -42,7 +43,7 @@ export default function KanaOnboardingView({ kanaPassed, onCompleteSkipTest }) {
             className={`btn ${tab === 'quiz' ? 'btn-primary' : 'btn-secondary'}`}
             onClick={() => setTab('quiz')}
           >
-            {kanaPassed ? '✓ Lulus Skip Test' : '⚡ Skip Test 60 Detik'}
+            {kanaPassed ? <><Check size={14} /> Lulus Skip Test</> : <><Zap size={14} /> Skip Test 60 Detik</>}
           </button>
         </div>
       </div>
@@ -143,7 +144,7 @@ export default function KanaOnboardingView({ kanaPassed, onCompleteSkipTest }) {
               className="btn btn-primary"
               onClick={() => speakJapanese(selectedCell[0], 0.85)}
             >
-              🔊 Dengarkan Pengucapan 「{selectedCell[0]} / {selectedCell[1]}」 ({selectedCell[2].toUpperCase()})
+              <Volume2 size={15} /> Dengarkan Pengucapan 「{selectedCell[0]} / {selectedCell[1]}」 ({selectedCell[2].toUpperCase()})
             </button>
           </div>
         </div>

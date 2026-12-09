@@ -21,15 +21,19 @@ import ImmersionStoryView from './components/ImmersionStoryView';
 import KanaOnboardingView from './components/KanaOnboardingView';
 import PracticeArenaView from './components/PracticeArenaView';
 import { Confetti, ProgressRing, Toasts } from './components/Celebrations';
+import {
+  AchvIcon, BellOff, Bell, Check, CircleCheck, Flame, Headphones, InkBrushIcon, LevelIcon, Lock, Moon, Network, Puzzle,
+  Repeat, ScrollText, Sun, Target, ToriiIcon, KanaIcon, Trophy, TrendingUp, Zap, Award, Castle, ChevronRight, Turtle, Footprints
+} from './components/Icons';
 
 const NAV_ITEMS = [
-  { id: 'dojo', icon: '⛩️', label: 'Dojo Hari Ini', shortLabel: 'Dojo' },
-  { id: 'kanji', icon: '✍️', label: 'Kanji & Menulis', shortLabel: 'Kanji' },
-  { id: 'arena', icon: '⚡', label: 'Kuis & Review SRS', shortLabel: 'Kuis' },
-  { id: 'grammar', icon: '🧩', label: 'Grammar N5–N3', shortLabel: 'Grammar' },
-  { id: 'immersion', icon: '🎧', label: 'Cerita & Listening', shortLabel: 'Cerita' },
-  { id: 'tree', icon: '🌿', label: 'Pohon Bushu', shortLabel: 'Bushu' },
-  { id: 'kana', icon: 'あ', label: 'Tabel Kana & Skip', shortLabel: 'Kana' }
+  { id: 'dojo', icon: ToriiIcon, label: 'Dojo Hari Ini', shortLabel: 'Dojo' },
+  { id: 'kanji', icon: InkBrushIcon, label: 'Kanji & Menulis', shortLabel: 'Kanji' },
+  { id: 'arena', icon: Zap, label: 'Kuis & Review SRS', shortLabel: 'Kuis' },
+  { id: 'grammar', icon: Puzzle, label: 'Grammar N5–N3', shortLabel: 'Grammar' },
+  { id: 'immersion', icon: Headphones, label: 'Cerita & Listening', shortLabel: 'Cerita' },
+  { id: 'tree', icon: Network, label: 'Pohon Bushu', shortLabel: 'Bushu' },
+  { id: 'kana', icon: KanaIcon, label: 'Tabel Kana & Skip', shortLabel: 'Kana' }
 ];
 const MOBILE_NAV = ['dojo', 'kanji', 'arena', 'grammar', 'immersion'];
 
@@ -86,11 +90,11 @@ export default function App() {
       const goalAfter = getDaily(next).xp >= (next.dailyGoal || 60);
       if (amount > 0) pushToast(`+${amount} XP · ${reason}`);
       if (after > before) {
-        pushToast(`🎉 Naik ke Level ${after}! ${rankFor(after).jp}`, 'level');
+        pushToast(`Naik ke Level ${after}! ${rankFor(after).jp}`, 'level');
         celebrate();
         if (prev.sound) playTone('level');
       } else if (goalAfter && !goalBefore) {
-        pushToast('🎯 Target harian tercapai!', 'level');
+        pushToast('Target harian tercapai!', 'goal');
         celebrate();
         if (prev.sound) playTone('level');
       }
@@ -220,7 +224,7 @@ export default function App() {
     for (const a of unlocked) {
       if (!seenBadges.current.has(a.id)) {
         seenBadges.current.add(a.id);
-        pushToast(`🏅 Lencana baru: ${a.icon} ${a.title}`, 'badge');
+        pushToast(`Lencana baru: ${a.title}`, 'badge');
         celebrate();
       }
     }
@@ -229,10 +233,10 @@ export default function App() {
   const [hello, helloId] = greeting();
   const currentLevelMeta = LEVELS.find((l) => l.id === level);
   const quests = [
-    { icon: '🎯', label: `Kumpulkan ${progress.dailyGoal} XP`, value: daily.xp, target: progress.dailyGoal, go: 'arena' },
-    { icon: '✍️', label: 'Lulus menulis 2 kanji', value: daily.kanji, target: 2, go: 'kanji' },
-    { icon: '⚡', label: 'Selesaikan 1 ronde Kuis Kilat', value: daily.quiz, target: 1, go: 'arena' },
-    { icon: '🔁', label: dueCount > 0 ? `Review ${Math.min(5, dueCount)} kartu SRS` : 'Review kartu SRS (belum ada)', value: daily.review, target: Math.max(1, Math.min(5, dueCount || 1)), go: 'arena' }
+    { icon: Target, label: `Kumpulkan ${progress.dailyGoal} XP`, value: daily.xp, target: progress.dailyGoal, go: 'arena' },
+    { icon: InkBrushIcon, label: 'Lulus menulis 2 kanji', value: daily.kanji, target: 2, go: 'kanji' },
+    { icon: Zap, label: 'Selesaikan 1 ronde Kuis Kilat', value: daily.quiz, target: 1, go: 'arena' },
+    { icon: Repeat, label: dueCount > 0 ? `Review ${Math.min(5, dueCount)} kartu SRS` : 'Review kartu SRS (belum ada)', value: daily.review, target: Math.max(1, Math.min(5, dueCount || 1)), go: 'arena' }
   ];
 
   return (
@@ -253,10 +257,10 @@ export default function App() {
             </div>
             <div style={{ display: 'flex', gap: 4 }}>
               <button type="button" className="btn btn-subtle btn-icon" onClick={toggleSound} title="Efek suara">
-                {progress.sound ? '🔔' : '🔕'}
+                {progress.sound ? <Bell size={15} /> : <BellOff size={15} />}
               </button>
               <button type="button" className="btn btn-subtle btn-icon" onClick={toggleTheme} title="Tema Washi / Sumi">
-                {progress.theme === 'washi' ? '🌙' : '☀️'}
+                {progress.theme === 'washi' ? <Moon size={15} /> : <Sun size={15} />}
               </button>
             </div>
           </div>
@@ -267,7 +271,7 @@ export default function App() {
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5 }}>
                 <strong>Lv {lvlInfo.level} · {rank.jp}</strong>
-                <span title="Streak">🔥 {stats.streak}</span>
+                <span title="Streak" className="inline-ic streak-ic"><Flame size={13} /> {stats.streak}</span>
               </div>
               <div className="xp-track"><div className="xp-fill" style={{ width: `${Math.round(lvlInfo.progress * 100)}%` }} /></div>
               <div style={{ fontSize: 10.5, color: 'var(--color-ink-muted)', marginTop: 3 }}>
@@ -284,7 +288,7 @@ export default function App() {
               return (
                 <button key={item.id} type="button" onClick={() => setActiveTab(item.id)} className={`nav-item ${active ? 'active' : ''}`}>
                   <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <span className="nav-icon">{item.icon}</span>
+                    <span className="nav-icon"><item.icon size={18} /></span>
                     <span>{item.label}</span>
                   </span>
                   {item.id === 'kanji' && (
@@ -320,19 +324,19 @@ export default function App() {
             <div className="logo-seal small font-hanko">書語</div>
             <div>
               <div style={{ fontWeight: 700, fontSize: 15, lineHeight: 1.1 }}>KakuGo</div>
-              <div style={{ fontSize: 11, color: 'var(--color-ink-muted)' }}>Lv {lvlInfo.level} · 🔥{stats.streak} · {progress.xp} XP</div>
+              <div style={{ fontSize: 11, color: 'var(--color-ink-muted)' }}>Lv {lvlInfo.level} · {stats.streak} hari streak · {progress.xp} XP</div>
             </div>
           </div>
           <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
             <select className="level-select" value={level} onChange={(e) => setLevel(e.target.value)} aria-label="Pilih level JLPT">
               {LEVELS.map((l) => (
-                <option key={l.id} value={l.id}>{l.emoji} {l.id}</option>
+                <option key={l.id} value={l.id}>{l.id}</option>
               ))}
             </select>
-            <button type="button" className="btn btn-subtle btn-icon" onClick={() => setActiveTab('tree')}>🌿</button>
-            <button type="button" className="btn btn-subtle btn-icon" onClick={() => setActiveTab('kana')}>あ</button>
+            <button type="button" className="btn btn-subtle btn-icon" onClick={() => setActiveTab('tree')} aria-label="Pohon Bushu"><Network size={15} /></button>
+            <button type="button" className="btn btn-subtle btn-icon" onClick={() => setActiveTab('kana')} aria-label="Tabel Kana"><span className="font-jp" style={{ fontWeight: 700 }}>あ</span></button>
             <button type="button" className="btn btn-subtle btn-icon" onClick={toggleTheme}>
-              {progress.theme === 'washi' ? '🌙' : '☀️'}
+              {progress.theme === 'washi' ? <Moon size={15} /> : <Sun size={15} />}
             </button>
           </div>
         </header>
@@ -344,7 +348,7 @@ export default function App() {
               <section className="hero">
                 <div className="hero-glyph font-hanko" aria-hidden="true">{nextRecommended.kanji}</div>
                 <div className="hero-body">
-                  <span className="hero-chip">{currentLevelMeta.emoji} Fokus {currentLevelMeta.label} · {currentLevelMeta.title}</span>
+                  <span className="hero-chip inline-ic"><LevelIcon level={level} size={14} /> Fokus {currentLevelMeta.label} · {currentLevelMeta.title}</span>
                   <h1 className="hero-title">
                     <span className="font-jp">{hello}</span> {helloId}, siap naik level?
                   </h1>
@@ -354,10 +358,10 @@ export default function App() {
                   </p>
                   <div className="hero-actions">
                     <button type="button" className="btn btn-light btn-lg" onClick={() => openKanjiForPractice(nextRecommended.kanji, 1)}>
-                      ✍️ Lanjut 「{nextRecommended.kanji}」 {nextRecommended.meaning}
+                      <InkBrushIcon size={17} /> Lanjut 「{nextRecommended.kanji}」 {nextRecommended.meaning}
                     </button>
                     <button type="button" className="btn btn-ghost-light btn-lg" onClick={() => setActiveTab('arena')}>
-                      ⚡ Kuis Kilat
+                      <Zap size={17} /> Kuis Kilat
                     </button>
                   </div>
                 </div>
@@ -370,9 +374,9 @@ export default function App() {
                     </div>
                   </div>
                   <div className="hero-mini-stats">
-                    <div><span>🔥</span><strong>{stats.streak}</strong><small>hari streak</small></div>
-                    <div><span>🏯</span><strong>Lv {lvlInfo.level}</strong><small>{rank.jp}</small></div>
-                    <div><span>🏅</span><strong>{unlocked.length}</strong><small>lencana</small></div>
+                    <div><Flame size={16} /><strong>{stats.streak}</strong><small>hari streak</small></div>
+                    <div><Castle size={16} /><strong>Lv {lvlInfo.level}</strong><small>{rank.jp}</small></div>
+                    <div><Award size={16} /><strong>{unlocked.length}</strong><small>lencana</small></div>
                   </div>
                 </div>
               </section>
@@ -392,7 +396,7 @@ export default function App() {
                     >
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
                         <div style={{ textAlign: 'left' }}>
-                          <div className="level-name">{l.emoji} {l.label}</div>
+                          <div className="level-name inline-ic"><LevelIcon level={l.id} size={17} style={{ color: l.color }} /> {l.label}</div>
                           <div className="level-title">{l.title}</div>
                         </div>
                         <div className="ring-wrap small">
@@ -404,7 +408,7 @@ export default function App() {
                       <div className="level-meta">
                         <span>漢 {byLevel[l.id]}/{totalByLevel[l.id]} kanji</span>
                         <span>文 {grammarCount} pola</span>
-                        <span>{level === l.id ? '● Aktif' : 'Pilih →'}</span>
+                        <span>{level === l.id ? <span className="inline-ic"><CircleCheck size={13} /> Aktif</span> : <span className="inline-ic">Pilih <ChevronRight size={13} /></span>}</span>
                       </div>
                     </button>
                   );
@@ -415,7 +419,7 @@ export default function App() {
                 {/* DAILY QUESTS */}
                 <section className="card">
                   <div className="section-head">
-                    <span className="section-label">📜 Misi Harian</span>
+                    <span className="section-label inline-ic"><ScrollText size={14} /> Misi Harian</span>
                     <span style={{ fontSize: 12, color: 'var(--color-ink-muted)' }}>Reset tiap tengah malam</span>
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -423,7 +427,7 @@ export default function App() {
                       const done = q.value >= q.target;
                       return (
                         <button key={q.label} type="button" className={`quest ${done ? 'done' : ''}`} onClick={() => setActiveTab(q.go)}>
-                          <span className="quest-icon">{done ? '✅' : q.icon}</span>
+                          <span className="quest-icon">{done ? <Check size={18} /> : <q.icon size={18} />}</span>
                           <span style={{ flex: 1, textAlign: 'left' }}>
                             <span style={{ fontWeight: 600, fontSize: 13.5 }}>{q.label}</span>
                             <span className="quest-track"><span style={{ width: `${Math.min(100, (q.value / q.target) * 100)}%` }} /></span>
@@ -438,7 +442,7 @@ export default function App() {
                 {/* WEEKLY XP */}
                 <section className="card">
                   <div className="section-head">
-                    <span className="section-label">📈 XP 7 Hari Terakhir</span>
+                    <span className="section-label inline-ic"><TrendingUp size={14} /> XP 7 Hari Terakhir</span>
                     <span style={{ fontSize: 12, color: 'var(--color-ink-muted)' }}>Akurasi kuis {progress.quizStats.answered ? Math.round((progress.quizStats.correct / progress.quizStats.answered) * 100) : 0}%</span>
                   </div>
                   <WeekChart xpLog={progress.xpLog || {}} goal={progress.dailyGoal} />
@@ -451,7 +455,7 @@ export default function App() {
                         className={`choice-chip small ${progress.dailyGoal === g ? 'active' : ''}`}
                         onClick={() => setProgress((s) => ({ ...s, dailyGoal: g }))}
                       >
-                        {g === 30 ? '🐢 Santai' : g === 60 ? '🚶 Normal' : '🔥 Serius'} {g}
+                        {g === 30 ? <Turtle size={14} /> : g === 60 ? <Footprints size={14} /> : <Flame size={14} />} {g === 30 ? 'Santai' : g === 60 ? 'Normal' : 'Serius'} {g}
                       </button>
                     ))}
                   </div>
@@ -461,8 +465,8 @@ export default function App() {
               {/* CHAPTERS OF CURRENT LEVEL */}
               <section className="card">
                 <div className="section-head">
-                  <span className="section-label">
-                    {currentLevelMeta.emoji} Peta Unit {level} ({totalByLevel[level]} Kanji)
+                  <span className="section-label inline-ic">
+                    <LevelIcon level={level} size={14} /> Peta Unit {level} ({totalByLevel[level]} Kanji)
                   </span>
                   <span style={{ fontSize: 12, color: 'var(--color-ink-bushu)', fontWeight: 600 }}>
                     {Math.round((byLevel[level] / totalByLevel[level]) * 100)}% selesai
@@ -479,7 +483,7 @@ export default function App() {
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
                           <span style={{ fontWeight: 700, fontSize: 13.5 }}>{ch.label}</span>
                           <span className={`badge ${complete ? 'badge-bushu' : 'badge-hanko'}`} style={{ padding: '1px 8px', fontSize: 11 }}>
-                            {complete ? '✓' : `${done}/${items.length}`}
+                            {complete ? <Check size={12} /> : `${done}/${items.length}`}
                           </span>
                         </div>
                         <div className="unit-track"><span style={{ width: `${(done / items.length) * 100}%` }} /></div>
@@ -498,7 +502,7 @@ export default function App() {
               {/* ACHIEVEMENTS */}
               <section className="card">
                 <div className="section-head">
-                  <span className="section-label">🏅 Lencana Pencapaian</span>
+                  <span className="section-label inline-ic"><Trophy size={14} /> Lencana Pencapaian</span>
                   <span style={{ fontSize: 12, color: 'var(--color-ink-muted)' }}>{unlocked.length}/{ACHIEVEMENTS.length} terbuka</span>
                 </div>
                 <div className="badge-grid">
@@ -506,7 +510,7 @@ export default function App() {
                     const got = unlocked.includes(a);
                     return (
                       <div key={a.id} className={`achv ${got ? 'got' : ''}`} title={a.desc}>
-                        <div className="achv-icon">{got ? a.icon : '🔒'}</div>
+                        <div className="achv-icon">{got ? <AchvIcon name={a.icon} /> : <Lock size={22} strokeWidth={1.8} />}</div>
                         <div className="achv-title">{a.title}</div>
                         <div className="achv-desc">{a.desc}</div>
                       </div>
@@ -583,8 +587,8 @@ export default function App() {
             const active = activeTab === id;
             return (
               <button key={id} type="button" onClick={() => setActiveTab(id)} className={`mnav-item ${active ? 'active' : ''}`}>
-                <span style={{ fontSize: 17, position: 'relative' }}>
-                  {item.icon}
+                <span style={{ position: 'relative', display: 'inline-flex' }}>
+                  <item.icon size={20} />
                   {id === 'arena' && dueCount > 0 && <span className="dot" />}
                 </span>
                 <span>{item.shortLabel}</span>
@@ -602,7 +606,7 @@ function LevelSwitcher({ level, onChange, byLevel, totalByLevel }) {
     <div className="level-switcher">
       {LEVELS.map((l) => (
         <button key={l.id} type="button" className={`ls-item ${level === l.id ? 'active' : ''}`} onClick={() => onChange(l.id)} style={{ '--c': l.color }}>
-          <span className="ls-emoji">{l.emoji}</span>
+          <span className="ls-emoji"><LevelIcon level={l.id} size={17} /></span>
           <span className="ls-id">{l.id}</span>
           <span className="ls-count">{byLevel[l.id]}/{totalByLevel[l.id]}</span>
         </button>

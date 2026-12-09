@@ -3,11 +3,12 @@ import { CONJUGATION_DRILLS_N5, GRAMMAR_PUZZLES_N5 } from '../data/grammarAndSto
 import { CONJUGATION_DRILLS_ADV, GRAMMAR_PATTERNS } from '../data/grammarStoriesN4N3';
 import { speakJapanese } from '../utils/learningEngine';
 import GrammarPatternDeck from './GrammarPatternDeck';
+import { Check, Flame, LevelIcon, Volume2, Zap } from './Icons';
 
 const LEVEL_TABS = [
-  { id: 'N5', label: '🌱 N5 · Partikel S-O-V', count: GRAMMAR_PUZZLES_N5.length },
-  { id: 'N4', label: '🌸 N4 · Pola & Bentuk Kata', count: GRAMMAR_PATTERNS.filter((g) => g.level === 'N4').length },
-  { id: 'N3', label: '🗻 N3 · Pola Menengah', count: GRAMMAR_PATTERNS.filter((g) => g.level === 'N3').length }
+  { id: 'N5', label: 'N5 · Partikel S-O-V', count: GRAMMAR_PUZZLES_N5.length },
+  { id: 'N4', label: 'N4 · Pola & Bentuk Kata', count: GRAMMAR_PATTERNS.filter((g) => g.level === 'N4').length },
+  { id: 'N3', label: 'N3 · Pola Menengah', count: GRAMMAR_PATTERNS.filter((g) => g.level === 'N3').length }
 ];
 
 export default function GrammarDojoView({ level = 'N5', onEarnXp = () => {}, completedGrammarIds = [], onCompleteGrammar = () => {} }) {
@@ -29,7 +30,7 @@ export default function GrammarDojoView({ level = 'N5', onEarnXp = () => {}, com
         <div className="segmented">
           {LEVEL_TABS.map((t) => (
             <button key={t.id} type="button" className={gLevel === t.id ? 'active' : ''} onClick={() => setGLevel(t.id)}>
-              {t.label} <span className="seg-count">{t.count}</span>
+              <LevelIcon level={t.id} size={14} /> {t.label} <span className="seg-count">{t.count}</span>
             </button>
           ))}
         </div>
@@ -208,7 +209,7 @@ function ParticlePuzzlePanel({ onSolved }) {
             <div style={{ fontSize: 13 }}>
               {isCorrect ? (
                 <>
-                  <strong>✓ Tepat sekali!</strong> Kalimat utuh: <span className="font-jp">{puzzle.audioText}</span>
+                  <strong className="inline-ic"><Check size={14} /> Tepat sekali!</strong> Kalimat utuh: <span className="font-jp">{puzzle.audioText}</span>
                 </>
               ) : (
                 <>
@@ -221,7 +222,7 @@ function ParticlePuzzlePanel({ onSolved }) {
               {isCorrect && (
                 <>
                   <button type="button" className="btn btn-subtle btn-icon" onClick={() => speakJapanese(puzzle.audioText)}>
-                    🔊 Audio
+                    <Volume2 size={14} /> Audio
                   </button>
                   <button
                     type="button"
@@ -258,8 +259,8 @@ function ConjugationPanel({ drills, onCorrect }) {
   return (
       <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <span className="badge badge-hanko">⚡ Konjugasi Refleks ({conjIdx + 1}/{drills.length})</span>
-          <span className="badge badge-bushu">Streak: {conjStreak}🔥</span>
+          <span className="badge badge-hanko"><Zap size={13} /> Konjugasi Refleks ({conjIdx + 1}/{drills.length})</span>
+          <span className="badge badge-bushu"><Flame size={13} /> Streak: {conjStreak}</span>
         </div>
 
         <div className="card-canvas" style={{ textAlign: 'center', padding: 18 }}>

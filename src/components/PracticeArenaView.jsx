@@ -1,15 +1,19 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { KANJI_BY_LEVEL, KANJI_MAP, LEVELS } from '../data/kanjiCatalog';
 import { getDueCards, nextDueAt, speakJapanese } from '../utils/learningEngine';
+import {
+  Check, CircleHelp, Coffee, Frown, Heart, InkBrushIcon, Languages, LevelIcon, Meh, Mic2, RefreshCw, Repeat, Settings2,
+  Shuffle, Smile, Star, Timer, Laugh, Zap, X
+} from './Icons';
 
 const ROUND_SIZE = 10;
 const QUESTION_TIME = 15; // detik
 
 const MODES = [
-  { id: 'meaning', icon: '🈯', label: 'Kanji → Arti' },
-  { id: 'reading', icon: '🗣️', label: 'Kosakata → Bacaan' },
-  { id: 'reverse', icon: '🔄', label: 'Arti → Kanji' },
-  { id: 'mix', icon: '🎲', label: 'Campuran' }
+  { id: 'meaning', icon: Languages, label: 'Kanji → Arti' },
+  { id: 'reading', icon: Mic2, label: 'Kosakata → Bacaan' },
+  { id: 'reverse', icon: RefreshCw, label: 'Arti → Kanji' },
+  { id: 'mix', icon: Shuffle, label: 'Campuran' }
 ];
 
 function shuffle(arr) {
@@ -52,9 +56,9 @@ export default function PracticeArenaView({ level, masteredKanji, onQuizAnswer, 
           </p>
         </div>
         <div className="segmented">
-          <button type="button" className={tab === 'quiz' ? 'active' : ''} onClick={() => setTab('quiz')}>⚡ Kuis Kilat</button>
+          <button type="button" className={tab === 'quiz' ? 'active' : ''} onClick={() => setTab('quiz')}><Zap size={14} /> Kuis Kilat</button>
           <button type="button" className={tab === 'review' ? 'active' : ''} onClick={() => setTab('review')}>
-            🔁 Review SRS {due.length > 0 && <span className="seg-count hot">{due.length}</span>}
+            <Repeat size={14} /> Review SRS {due.length > 0 && <span className="seg-count hot">{due.length}</span>}
           </button>
         </div>
       </div>
@@ -157,11 +161,11 @@ function QuickQuiz({ level, masteredKanji, onAnswer, onRoundEnd, onPracticeKanji
           <div className="choice-row">
             {LEVELS.map((l) => (
               <button key={l.id} type="button" className={`choice-chip ${scope === l.id ? 'active' : ''}`} onClick={() => setScope(l.id)}>
-                {l.emoji} {l.label} <small>{KANJI_BY_LEVEL[l.id].length}</small>
+                <LevelIcon level={l.id} size={14} /> {l.label} <small>{KANJI_BY_LEVEL[l.id].length}</small>
               </button>
             ))}
             <button type="button" className={`choice-chip ${scope === 'mastered' ? 'active' : ''}`} onClick={() => setScope('mastered')}>
-              ⭐ Sudah Dikuasai <small>{Object.keys(masteredKanji).length}</small>
+              <Star size={14} /> Sudah Dikuasai <small>{Object.keys(masteredKanji).length}</small>
             </button>
           </div>
         </div>
@@ -170,17 +174,17 @@ function QuickQuiz({ level, masteredKanji, onAnswer, onRoundEnd, onPracticeKanji
           <div className="grid-4">
             {MODES.map((m) => (
               <button key={m.id} type="button" className={`mode-card ${mode === m.id ? 'active' : ''}`} onClick={() => setMode(m.id)}>
-                <span style={{ fontSize: 26 }}>{m.icon}</span>
+                <span className="mode-icon"><m.icon size={24} strokeWidth={1.8} /></span>
                 <span style={{ fontWeight: 700, fontSize: 13 }}>{m.label}</span>
               </button>
             ))}
           </div>
         </div>
         <div className="quiz-rules">
-          <span>❓ {ROUND_SIZE} soal</span>
-          <span>⏱️ {QUESTION_TIME} detik/soal</span>
-          <span>❤️ 3 nyawa</span>
-          <span>⚡ Kombo = bonus XP</span>
+          <span><CircleHelp size={13} /> {ROUND_SIZE} soal</span>
+          <span><Timer size={13} /> {QUESTION_TIME} detik/soal</span>
+          <span><Heart size={13} /> 3 nyawa</span>
+          <span><Zap size={13} /> Kombo = bonus XP</span>
         </div>
         <button type="button" className="btn btn-primary btn-lg" onClick={start}>
           Mulai Kuis Kilat →
@@ -197,7 +201,7 @@ function QuickQuiz({ level, masteredKanji, onAnswer, onRoundEnd, onPracticeKanji
       <div className="card result-card pop-in">
         <div className="result-stars">
           {[1, 2, 3].map((i) => (
-            <span key={i} className={i <= stars ? 'star on' : 'star'} style={{ animationDelay: `${i * 0.15}s` }}>★</span>
+            <span key={i} className={i <= stars ? 'star on' : 'star'} style={{ animationDelay: `${i * 0.15}s` }}><Star size={44} fill="currentColor" strokeWidth={1.5} /></span>
           ))}
         </div>
         <h2 style={{ fontSize: 24 }}>{stars === 3 ? '素晴らしい! Luar biasa!' : stars >= 2 ? 'よくできました! Bagus!' : 'がんばって! Terus berlatih!'}</h2>
@@ -220,8 +224,8 @@ function QuickQuiz({ level, masteredKanji, onAnswer, onRoundEnd, onPracticeKanji
           </div>
         )}
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
-          <button type="button" className="btn btn-primary" onClick={start}>🔁 Main Lagi</button>
-          <button type="button" className="btn btn-secondary" onClick={() => setRound(null)}>⚙️ Ganti Mode</button>
+          <button type="button" className="btn btn-primary" onClick={start}><Repeat size={15} /> Main Lagi</button>
+          <button type="button" className="btn btn-secondary" onClick={() => setRound(null)}><Settings2 size={15} /> Ganti Mode</button>
         </div>
       </div>
     );
@@ -232,8 +236,12 @@ function QuickQuiz({ level, masteredKanji, onAnswer, onRoundEnd, onPracticeKanji
     <div className="card quiz-play">
       <div className="quiz-hud">
         <span className="badge badge-keisei">Soal {round.idx + 1}/{round.questions.length}</span>
-        <span className="hearts">{'❤️'.repeat(Math.max(0, round.hearts))}{'🤍'.repeat(3 - Math.max(0, round.hearts))}</span>
-        <span className={`combo ${round.combo >= 3 ? 'hot' : ''}`}>⚡ {round.combo}× · +{round.xp} XP</span>
+        <span className="hearts">
+          {[0, 1, 2].map((i) => (
+            <Heart key={i} size={18} className={i < round.hearts ? 'heart on' : 'heart'} fill={i < round.hearts ? 'currentColor' : 'none'} />
+          ))}
+        </span>
+        <span className={`combo inline-ic ${round.combo >= 3 ? 'hot' : ''}`}><Zap size={14} /> {round.combo}× · +{round.xp} XP</span>
       </div>
       <div className="timer-track">
         <div className={`timer-fill ${pct < 30 ? 'low' : ''}`} style={{ width: `${pct}%` }} />
@@ -260,7 +268,7 @@ function QuickQuiz({ level, masteredKanji, onAnswer, onRoundEnd, onPracticeKanji
       {round.picked !== null && (
         <div className={`feedback-bar ${round.picked === q.answer ? 'ok' : 'bad'}`}>
           <div style={{ fontSize: 13 }}>
-            <strong>{round.picked === q.answer ? '✓ Benar!' : round.picked === '__timeout__' ? '⏱️ Waktu habis!' : '✗ Salah.'}</strong>{' '}
+            <strong className="inline-ic">{round.picked === q.answer ? <><Check size={14} /> Benar!</> : round.picked === '__timeout__' ? <><Timer size={14} /> Waktu habis!</> : <><X size={14} /> Salah.</>}</strong>{' '}
             <span className="font-jp">{q.item.kanji}</span> = {q.item.meaning} · On: {q.item.onyomi} · Kun: {q.item.kunyomi}
           </div>
           <button type="button" className="btn btn-primary btn-icon" onClick={next} autoFocus>
@@ -306,7 +314,7 @@ function SrsReview({ due, masteredKanji, onGrade, onPracticeKanji }) {
   if (!current) {
     return (
       <div className="card result-card">
-        <div style={{ fontSize: 54 }}>🍵</div>
+        <div className="empty-icon"><Coffee size={40} strokeWidth={1.6} /></div>
         <h2 style={{ fontSize: 22 }}>Semua review beres!</h2>
         <p style={{ color: 'var(--color-ink-secondary)', fontSize: 14, margin: 0, textAlign: 'center' }}>
           {sessionDone > 0 ? `Anda menyelesaikan ${sessionDone} kartu sesi ini. ` : ''}
@@ -344,15 +352,15 @@ function SrsReview({ due, masteredKanji, onGrade, onPracticeKanji }) {
       </button>
       {revealed ? (
         <div className="grade-row">
-          <button type="button" className="grade g1" onClick={() => grade(1)}>😵 Lupa<small>ulang dari awal</small></button>
-          <button type="button" className="grade g2" onClick={() => grade(2)}>😅 Sulit<small>×1.2</small></button>
-          <button type="button" className="grade g3" onClick={() => grade(3)}>🙂 Bagus<small>×1.7</small></button>
-          <button type="button" className="grade g4" onClick={() => grade(4)}>😎 Mudah<small>×2.4</small></button>
+          <button type="button" className="grade g1" onClick={() => grade(1)}><Frown size={20} /> Lupa<small>ulang dari awal</small></button>
+          <button type="button" className="grade g2" onClick={() => grade(2)}><Meh size={20} /> Sulit<small>×1.2</small></button>
+          <button type="button" className="grade g3" onClick={() => grade(3)}><Smile size={20} /> Bagus<small>×1.7</small></button>
+          <button type="button" className="grade g4" onClick={() => grade(4)}><Laugh size={20} /> Mudah<small>×2.4</small></button>
         </div>
       ) : (
         <div style={{ display: 'flex', gap: 8, justifyContent: 'center' }}>
           <button type="button" className="btn btn-primary" onClick={() => setRevealed(true)}>Buka Jawaban</button>
-          <button type="button" className="btn btn-secondary" onClick={() => onPracticeKanji(current.kanji)}>✍️ Tulis di Studio</button>
+          <button type="button" className="btn btn-secondary" onClick={() => onPracticeKanji(current.kanji)}><InkBrushIcon size={15} /> Tulis di Studio</button>
         </div>
       )}
     </div>

@@ -3,6 +3,7 @@ import { IMMERSION_STORIES_N5 } from '../data/grammarAndStoriesN5';
 import { KANJI_MAP } from '../data/kanjiCatalog';
 import { buildAdvancedStories } from '../data/grammarStoriesN4N3';
 import { speakJapanese } from '../utils/learningEngine';
+import { Check, Headphones, InkBrushIcon, Mic, Play, Square, Volume2 } from './Icons';
 
 function describeKanji(ch) {
   const k = KANJI_MAP.get(ch);
@@ -99,7 +100,7 @@ export default function ImmersionStoryView({
           >
             <span className={`lvl-tag lvl-${st.level.toLowerCase()}`}>{st.level}</span>
             <span>{st.title.replace(/^N\d · /, '')}</span>
-            {completedStoryIds.includes(st.id) && <span className="done-tick">✓</span>}
+            {completedStoryIds.includes(st.id) && <span className="done-tick"><Check size={14} /></span>}
           </button>
         ))}
       </div>
@@ -141,14 +142,14 @@ export default function ImmersionStoryView({
         {listenStep === 1 && (
           <div className="card-canvas" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
             <div style={{ maxWidth: 640 }}>
-              <div style={{ fontWeight: 700, fontSize: 15 }}>🎧 Langkah 1: Dengarkan Tanpa Melihat Teks</div>
+              <div className="inline-ic" style={{ fontWeight: 700, fontSize: 15 }}><Headphones size={17} /> Langkah 1: Dengarkan Tanpa Melihat Teks</div>
               <div style={{ fontSize: 13, color: 'var(--color-ink-secondary)', marginTop: 2 }}>
                 Teks Jepang di bawah sengaja diburamkan pada putaran pertama agar telinga Anda fokus menangkap partikel dan kata kerja.
               </div>
             </div>
             <div style={{ display: 'flex', gap: 8 }}>
               <button type="button" className="btn btn-primary" onClick={() => speakJapanese(story.audioText, 0.88)}>
-                ▶ Putar Audio Jepang
+                <Play size={15} /> Putar Audio Jepang
               </button>
               <button type="button" className="btn btn-secondary" onClick={() => setListenStep(2)}>
                 Jawab Kuis →
@@ -265,14 +266,14 @@ export default function ImmersionStoryView({
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
               <button type="button" className="btn btn-subtle btn-icon" onClick={() => speakJapanese(story.audioText, 0.86)}>
-                🔊 Putar Cerita
+                <Volume2 size={14} /> Putar Cerita
               </button>
               <button
                 type="button"
                 className={`btn btn-icon ${isRecording ? 'btn-primary' : 'btn-secondary'}`}
                 onClick={toggleRecording}
               >
-                {isRecording ? '⏹ Hentikan Rekaman' : '🎙️ Rekam Shadowing'}
+                {isRecording ? <><Square size={13} /> Hentikan Rekaman</> : <><Mic size={14} /> Rekam Shadowing</>}
               </button>
               <button
                 type="button"
@@ -307,7 +308,7 @@ export default function ImmersionStoryView({
               <div style={{ fontSize: 15, fontWeight: 700, marginTop: 2 }}>{inspected.mean}</div>
             </div>
             <button type="button" className="btn btn-subtle btn-icon" onClick={() => speakJapanese(inspected.ruby || inspected.word)}>
-              🔊 Audio
+              <Volume2 size={14} /> Audio
             </button>
           </div>
 
@@ -323,7 +324,7 @@ export default function ImmersionStoryView({
                 className="btn btn-primary"
                 onClick={() => onPracticeKanji(firstPracticeableKanji)}
               >
-                ✍️ Latih Menulis Kanji 「{firstPracticeableKanji}」 di Studio
+                <InkBrushIcon size={16} /> Latih Menulis Kanji 「{firstPracticeableKanji}」 di Studio
               </button>
             )}
 
@@ -335,7 +336,7 @@ export default function ImmersionStoryView({
               >
                 {inspectedMastered
                   ? 'Tandai Lupa → Tampilkan Furigana'
-                  : '✓ Tandai Hafal → Sembunyikan Furigana'}
+                  : 'Tandai Hafal → Sembunyikan Furigana'}
               </button>
             )}
           </div>

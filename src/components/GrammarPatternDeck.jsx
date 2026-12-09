@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { GRAMMAR_PATTERNS } from '../data/grammarStoriesN4N3';
 import { speakJapanese } from '../utils/learningEngine';
+import { Check, Target, Volume2, X } from './Icons';
 
 export default function GrammarPatternDeck({ level, completedIds = [], onCorrect }) {
   const patterns = useMemo(() => GRAMMAR_PATTERNS.filter((g) => g.level === level), [level]);
@@ -30,7 +31,7 @@ export default function GrammarPatternDeck({ level, completedIds = [], onCorrect
     <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
         <span className="badge badge-particle">文型 · JLPT {level} · Pola {idx + 1}/{patterns.length}</span>
-        <span className="badge badge-bushu">✓ {done}/{patterns.length} dikuasai</span>
+        <span className="badge badge-bushu"><Check size={13} /> {done}/{patterns.length} dikuasai</span>
       </div>
 
       <div className="pattern-strip">
@@ -42,7 +43,7 @@ export default function GrammarPatternDeck({ level, completedIds = [], onCorrect
             onClick={() => go(i)}
             className={`pattern-dot ${i === idx ? 'current' : ''} ${completedIds.includes(p.id) ? 'done' : ''}`}
           >
-            {completedIds.includes(p.id) ? '✓' : i + 1}
+            {completedIds.includes(p.id) ? <Check size={14} /> : i + 1}
           </button>
         ))}
       </div>
@@ -59,14 +60,14 @@ export default function GrammarPatternDeck({ level, completedIds = [], onCorrect
             <div style={{ fontSize: 12.5, color: 'var(--color-ink-secondary)' }}>{g.example.id}</div>
           </div>
           <button type="button" className="btn btn-subtle btn-icon" onClick={() => speakJapanese(g.example.jp)}>
-            🔊
+            <Volume2 size={15} />
           </button>
         </div>
       </div>
 
       <div>
         <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--color-ink-muted)', marginBottom: 8 }}>
-          🎯 KUIS: ISI CELAH YANG TEPAT
+          <span className="inline-ic"><Target size={13} /> KUIS: ISI CELAH YANG TEPAT</span>
         </div>
         <div className="card-canvas font-jp" style={{ fontSize: 19, fontWeight: 600, textAlign: 'center' }}>
           {before}
@@ -92,7 +93,7 @@ export default function GrammarPatternDeck({ level, completedIds = [], onCorrect
       {picked && (
         <div className={`feedback-bar ${correct ? 'ok' : 'bad'}`}>
           <div style={{ fontSize: 13 }}>
-            <strong>{correct ? '✓ Benar! +XP' : '✗ Belum tepat.'}</strong> {g.quiz.explain}
+            <strong className="inline-ic">{correct ? <><Check size={14} /> Benar! +XP</> : <><X size={14} /> Belum tepat.</>}</strong> {g.quiz.explain}
           </div>
           <div style={{ display: 'flex', gap: 6 }}>
             {!correct && (

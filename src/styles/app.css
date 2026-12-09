@@ -692,3 +692,54 @@ button {
   .grade-row { grid-template-columns: repeat(2, 1fr); }
   .hero-mini-stats > div { min-width: 56px; }
 }
+
+/* ==========================================================================
+   v2.1 — Sistem ikon vektor (Lucide + ikon kustom), pengganti emoji
+   ========================================================================== */
+svg.lucide, .btn svg, .badge svg { flex-shrink: 0; }
+.inline-ic { display: inline-flex; align-items: center; gap: 6px; }
+.streak-ic { color: var(--color-accent-hanko); font-weight: 700; }
+.nav-icon { width: 22px; display: inline-flex; align-items: center; justify-content: center; color: var(--color-ink-secondary); }
+.nav-item.active .nav-icon { color: var(--color-ink-hanko); }
+.mobile-bottom-nav .mnav-item { gap: 2px; }
+.ls-emoji { display: inline-flex; color: var(--c); }
+.level-card .level-name { gap: 8px; }
+.hero-mini-stats > div { gap: 2px; }
+.hero-mini-stats > div > svg { opacity: 0.95; }
+.quest-icon {
+  width: 36px; height: 36px; border-radius: 11px; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--color-accent-hanko-soft); color: var(--color-ink-hanko);
+}
+.quest.done .quest-icon { background: var(--color-semantic-bushu); color: #FFFFFF; }
+.achv-icon {
+  width: 52px; height: 52px; border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  background: var(--color-bg-subtle); color: var(--color-ink-muted); margin-bottom: 4px;
+}
+.achv.got .achv-icon { background: linear-gradient(135deg, var(--gold), var(--color-accent-hanko)); color: #FFFFFF; box-shadow: 0 6px 16px color-mix(in srgb, var(--gold) 40%, transparent); }
+.toast { display: inline-flex; align-items: center; gap: 8px; }
+.toast-xp svg { color: var(--gold); }
+.mode-icon {
+  width: 48px; height: 48px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center;
+  background: var(--color-bg-subtle); color: var(--color-ink-secondary);
+}
+.mode-card.active .mode-icon { background: var(--color-accent-hanko); color: #FFFFFF; }
+.quiz-rules span { display: inline-flex; align-items: center; gap: 6px; }
+.hearts { display: inline-flex; gap: 4px; }
+.heart { color: var(--color-border-strong); }
+.heart.on { color: var(--color-accent-hanko); }
+.result-stars { font-size: 0; }
+.star { display: inline-flex; }
+.empty-icon {
+  width: 84px; height: 84px; border-radius: 26px; display: flex; align-items: center; justify-content: center;
+  background: var(--color-semantic-bushu-soft); color: var(--color-ink-bushu);
+}
+.grade { gap: 4px; }
+.grade svg { margin-bottom: 2px; }
+.grade.g1 svg { color: var(--color-accent-hanko); }
+.grade.g2 svg { color: var(--gold); }
+.grade.g3 svg { color: var(--color-semantic-keisei); }
+.grade.g4 svg { color: var(--color-semantic-bushu); }
+.choice-chip svg, .segmented button svg { opacity: 0.9; }
+.done-tick { display: inline-flex; }
+.pattern-dot { display: inline-flex; align-items: center; justify-content: center; }

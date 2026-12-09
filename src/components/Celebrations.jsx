@@ -1,4 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { Award, PartyPopper, Sparkles, Target } from 'lucide-react';
+
+const TOAST_ICONS = { xp: Sparkles, level: PartyPopper, goal: Target, badge: Award };
 
 const COLORS = ['#D94E34', '#F2B33D', '#2E6F40', '#2B4C7E', '#7B4B94', '#F48FB1'];
 
@@ -53,7 +56,8 @@ export function Toasts({ items }) {
   return (
     <div className="toast-stack" role="status" aria-live="polite">
       {items.map((t) => (
-        <div key={t.id} className={`toast toast-${t.tone}`}>
+        <div key={t.id} className={`toast toast-${t.tone === 'goal' ? 'level' : t.tone}`}>
+          {React.createElement(TOAST_ICONS[t.tone] || Sparkles, { size: 15 })}
           {t.text}
         </div>
       ))}

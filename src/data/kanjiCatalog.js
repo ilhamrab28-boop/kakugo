@@ -6,9 +6,9 @@ import { RAW_N3_B } from './kanjiN3b';
 import metaN4N3 from './kanjiMetaN4N3.json';
 
 export const LEVELS = [
-  { id: 'N5', label: 'JLPT N5', title: 'Pemula', color: 'var(--lvl-n5)', emoji: '🌱', desc: 'Fondasi: angka, waktu, keluarga, kata kerja inti.' },
-  { id: 'N4', label: 'JLPT N4', title: 'Dasar Lanjut', color: 'var(--lvl-n4)', emoji: '🌸', desc: 'Kehidupan sehari-hari, musim, keluarga, sekolah & kerja.' },
-  { id: 'N3', label: 'JLPT N3', title: 'Menengah', color: 'var(--lvl-n3)', emoji: '🗻', desc: 'Berita, emosi, masyarakat, bisnis & kosakata abstrak.' }
+  { id: 'N5', label: 'JLPT N5', title: 'Pemula', color: 'var(--lvl-n5)', desc: 'Fondasi: angka, waktu, keluarga, kata kerja inti.' },
+  { id: 'N4', label: 'JLPT N4', title: 'Dasar Lanjut', color: 'var(--lvl-n4)', desc: 'Kehidupan sehari-hari, musim, keluarga, sekolah & kerja.' },
+  { id: 'N3', label: 'JLPT N3', title: 'Menengah', color: 'var(--lvl-n3)', desc: 'Berita, emosi, masyarakat, bisnis & kosakata abstrak.' }
 ];
 
 const UNIT_SIZE = 20;
